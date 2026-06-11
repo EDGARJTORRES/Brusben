@@ -1316,9 +1316,6 @@ export default function CoursesPage() {
                         </DialogDescription>
                     </div>
                 </div>
-                <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 rounded-full" onClick={() => setIsMaterialDialogOpen(false)}>
-                    <X className="h-5 w-5" />
-                </Button>
             </div>
 
             <div className="p-8">

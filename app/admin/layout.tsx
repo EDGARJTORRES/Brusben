@@ -322,7 +322,7 @@ export default function AdminLayout({
                             router.push('/admin/ingresos')
                             setShowNotifications(false)
                           }}
-                          className="p-4 cursor-pointer hover:bg-muted/30 transition-colors"
+                          className="p-4 cursor-pointer hover:bg-muted/50 transition-colors"
                         >
                           <div className="flex items-start justify-between gap-3 w-full">
                             <div className="flex-1 min-w-0">

@@ -637,11 +637,11 @@ export default function AdminDashboard() {
 
             <div className="space-y-2">
               {[
-                { icon: DollarSign, label: "Registrar Pago", href: "/admin/Pagos", color: "text-emerald-400" },
-                { icon: UserPlus, label: "Nuevo Usuario", href: "/admin/Usuarios", color: "text-blue-400" },
-                { icon: Plus, label: "Agregar Curso", href: "/admin/Cursos", color: "text-violet-400" },
-                { icon: GraduationCap, label: "Ver Matrículas", href: "/admin/Matriculas", color: "text-amber-400" },
-                { icon: FileText, label: "Ver Reportes", href: "/admin/Reportes", color: "text-rose-400" },
+                { icon: DollarSign, label: "Registrar Pago", href: "/admin/ingresos", color: "text-emerald-400" },
+                { icon: UserPlus, label: "Nuevo Usuario", href: "/admin/usuarios", color: "text-blue-400" },
+                { icon: Plus, label: "Agregar Curso", href: "/admin/cursos", color: "text-violet-400" },
+                { icon: GraduationCap, label: "Ver Matrículas", href: "/admin/matriculas", color: "text-amber-400" },
+                { icon: FileText, label: "Ver Reportes", href: "/admin/reportes", color: "text-rose-400" },
               ].map((a) => (
                 <button
                   key={a.label}

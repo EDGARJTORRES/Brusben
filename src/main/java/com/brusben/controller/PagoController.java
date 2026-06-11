@@ -7,6 +7,8 @@ import com.brusben.repository.PagoRepository;
 import com.brusben.repository.UsuarioRepository;
 import com.brusben.repository.CursoRepository;
 import com.brusben.repository.EstudianteRepository;
+import com.brusben.service.ControlAcademicoService;
+import com.brusben.dto.ControlAcademicoDTO;
 import com.brusben.entity.Estudiante;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -33,6 +35,9 @@ public class PagoController {
 
     @Autowired
     private EstudianteRepository estudianteRepository;
+
+    @Autowired
+    private ControlAcademicoService controlAcademicoService;
 
     @GetMapping
     public List<Map<String, Object>> listarPagos() {
@@ -133,23 +138,113 @@ public class PagoController {
 
     @GetMapping("/usuario/{idUsuario}")
     public List<Map<String, Object>> listarCursosUsuario(@PathVariable Integer idUsuario) {
-        Usuario usuario = usuarioRepository.findById(idUsuario).orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
-        // Ahora usa la tabla pagos en vez de matriculas
+
+        List<ControlAcademicoDTO> reporte =
+                controlAcademicoService.obtenerReporteGeneral();
+
         return pagoRepository.findAll().stream()
-                .filter(p -> p.getUsuario().getIdUsuario().equals(idUsuario) && "PAGADO".equals(p.getEstado()))
+                .filter(p ->
+                        p.getUsuario().getIdUsuario().equals(idUsuario)
+                        && "PAGADO".equalsIgnoreCase(p.getEstado()))
                 .map(p -> {
+
+                    int progreso = 0;
+
+                    ControlAcademicoDTO avance = reporte.stream()
+                            .filter(r ->
+                                    r.getIdUsuario().equals(idUsuario)
+                                    && r.getNombreCurso().equalsIgnoreCase(
+                                            p.getCurso().getTitulo()))
+                            .findFirst()
+                            .orElse(null);
+
+                    if (avance != null && avance.getTotalEvaluaciones() > 0) {
+                        progreso = (int) Math.round(
+                                (avance.getEvaluacionesCompletadas() * 100.0)
+                                        / avance.getTotalEvaluaciones()
+                        );
+                    }
+
+                    System.out.println(
+                            "Curso: " + p.getCurso().getTitulo()
+                            + " | Progreso: " + progreso + "%"
+                    );
+
                     Map<String, Object> map = new java.util.HashMap<>();
+
                     map.put("idPago", p.getIdPago());
                     map.put("idCurso", p.getCurso().getIdCurso());
                     map.put("titulo", p.getCurso().getTitulo());
                     map.put("imgCurso", p.getCurso().getImgCurso());
-                    map.put("categoria", p.getCurso().getCategoria() != null ? p.getCurso().getCategoria().getCatNombre() : "");
-                    map.put("catColor", p.getCurso().getCategoria() != null ? p.getCurso().getCategoria().getCatColor() : "#6366f1");
-                    map.put("docenteNombre", p.getCurso().getDocente() != null ? p.getCurso().getDocente().getNombres() : "No asignado");
-                    map.put("progreso", 0);
-                    map.put("status", "En Progreso");
+
+                    map.put("categoria",
+                            p.getCurso().getCategoria() != null
+                                    ? p.getCurso().getCategoria().getCatNombre()
+                                    : "");
+
+                    map.put("catColor",
+                            p.getCurso().getCategoria() != null
+                                    ? p.getCurso().getCategoria().getCatColor()
+                                    : "#6366f1");
+
+                    map.put("docenteNombre",
+                            p.getCurso().getDocente() != null
+                                    ? p.getCurso().getDocente().getNombres()
+                                    : "No asignado");
+
+                    map.put("progreso", progreso);
+
+                    map.put(
+                            "status",
+                            progreso >= 100
+                                    ? "Completado"
+                                    : "En Progreso"
+                    );
+
                     return map;
-                }).collect(Collectors.toList());
+
+                })
+                .collect(Collectors.toList());
+    }
+    
+    @GetMapping("/certificado/{idUsuario}/{idCurso}")
+    public ResponseEntity<?> obtenerCertificado(
+            @PathVariable Integer idUsuario,
+            @PathVariable Integer idCurso) {
+
+        List<ControlAcademicoDTO> reporte =
+                controlAcademicoService.obtenerReporteGeneral();
+
+        ControlAcademicoDTO curso = reporte.stream()
+                .filter(r ->
+                        r.getIdUsuario().equals(idUsuario)
+                        && r.getIdCurso().equals(idCurso))
+                .findFirst()
+                .orElse(null);
+
+        if (curso == null) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of(
+                            "error",
+                            "No existe información académica para este curso"));
+        }
+
+        boolean completado =
+                curso.getTotalEvaluaciones() > 0
+                && curso.getEvaluacionesCompletadas()
+                        >= curso.getTotalEvaluaciones();
+
+        return ResponseEntity.ok(Map.of(
+                "idUsuario", curso.getIdUsuario(),
+                "idCurso", curso.getIdCurso(),
+                "nombreEstudiante", curso.getNombreEstudiante(),
+                "nombreCurso", curso.getNombreCurso(),
+                "promedioNotas", curso.getPromedioNotas(),
+                "evaluacionesCompletadas", curso.getEvaluacionesCompletadas(),
+                "totalEvaluaciones", curso.getTotalEvaluaciones(),
+                "estadoProgreso", curso.getEstadoProgreso(),
+                "certificadoDisponible", completado
+        ));
     }
 
     @GetMapping("/historial/{idUsuario}")

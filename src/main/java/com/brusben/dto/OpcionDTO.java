@@ -1,0 +1,40 @@
+package com.brusben.dto;
+
+public class OpcionDTO {
+    private Integer idOpcion;
+    private String textoOpcion;
+    private Boolean esCorrecta;
+
+    public OpcionDTO() {
+    }
+
+    public OpcionDTO(Integer idOpcion, String textoOpcion, Boolean esCorrecta) {
+        this.idOpcion = idOpcion;
+        this.textoOpcion = textoOpcion;
+        this.esCorrecta = esCorrecta;
+    }
+
+    public Integer getIdOpcion() {
+        return idOpcion;
+    }
+
+    public void setIdOpcion(Integer idOpcion) {
+        this.idOpcion = idOpcion;
+    }
+
+    public String getTextoOpcion() {
+        return textoOpcion;
+    }
+
+    public void setTextoOpcion(String textoOpcion) {
+        this.textoOpcion = textoOpcion;
+    }
+
+    public Boolean getEsCorrecta() {
+        return esCorrecta;
+    }
+
+    public void setEsCorrecta(Boolean esCorrecta) {
+        this.esCorrecta = esCorrecta;
+    }
+}

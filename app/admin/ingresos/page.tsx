@@ -932,7 +932,7 @@ export default function PagosPage() {
                     <span className="text-sm font-black text-foreground leading-none truncate">
                       {p.student}
                     </span>
-                    <span className="text-xs font-bold text-chart-3 mt-1 leading-none truncate">
+                    <span className="text-xs font-bold text-rose-600 mt-1 leading-none">
                       {p.course}
                     </span>
                   </div>

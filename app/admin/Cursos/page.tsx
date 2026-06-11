@@ -9,8 +9,9 @@ import {
   Plus, Search, MoreVertical, BookOpen, LayoutGrid,
   Edit, Trash, ChevronLeft, ChevronRight, FileText,
   GripVertical, Paperclip, MessageSquare, PlusCircle, Trash2,
-  Video, Link as LinkIcon, File, ArrowLeft,X,Pencil
+  Video, Link as LinkIcon, File, ArrowLeft,X,Pencil, FileCheck, MousePointer2, ClipboardList
 } from "lucide-react"
+import EvaluacionForm from "@/components/EvaluacionForm"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -107,6 +108,10 @@ export default function CoursesPage() {
 
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 9
+
+  const [isEvaluacionFormOpen, setIsEvaluacionFormOpen] = useState(false)
+  const [selectedModuloForEval, setSelectedModuloForEval] = useState<number | null>(null)
+  const [evaluacionToEdit, setEvaluacionToEdit] = useState<any>(null)
 
   useEffect(() => {
     fetchCourses()
@@ -334,9 +339,16 @@ export default function CoursesPage() {
       const modulosData = await modRes.json()
       const forosData = await foroRes.json()
       
-      // Load archivos for each material
-      const modulosWithArchivos = await Promise.all(
+      // Load archivos for each material and evaluations for each modulo
+      const modulosWithDetails = await Promise.all(
         (Array.isArray(modulosData) ? modulosData : []).map(async (modulo: any) => {
+          // Fetch evaluations for this modulo
+          let evaluations = []
+          try {
+            const evalRes = await fetch(`http://localhost:8081/api/evaluaciones/modulo/${modulo.idModulo}`)
+            if (evalRes.ok) evaluations = await evalRes.json()
+          } catch (e) { console.error("Error loading evaluations:", e) }
+
           const materialesWithArchivos = await Promise.all(
             (modulo.materiales || []).map(async (material: any) => {
               try {
@@ -359,12 +371,13 @@ export default function CoursesPage() {
           )
           return {
             ...modulo,
-            materiales: materialesWithArchivos
+            materiales: materialesWithArchivos,
+            evaluaciones: evaluations
           }
         })
       )
       
-      setContentModules(modulosWithArchivos)
+      setContentModules(modulosWithDetails)
       setContentForos(Array.isArray(forosData) ? forosData : [])
     } catch (error) {
       console.error("Error al cargar contenido:", error)
@@ -374,6 +387,28 @@ export default function CoursesPage() {
     } finally {
       setIsLoadingContent(false)
     }
+  }
+
+  const openAddEvaluacion = (idModulo: number) => {
+    setSelectedModuloForEval(idModulo)
+    setEvaluacionToEdit(null)
+    setIsEvaluacionFormOpen(true)
+  }
+
+  const openEditEvaluacion = (evaluacion: any) => {
+    setSelectedModuloForEval(evaluacion.idModulo)
+    setEvaluacionToEdit(evaluacion)
+    setIsEvaluacionFormOpen(true)
+  }
+
+  const deleteEvaluacion = async (id: number) => {
+    try {
+      const res = await fetch(`http://localhost:8081/api/evaluaciones/${id}`, { method: "DELETE" })
+      if (res.ok) {
+        toast.success("Evaluación eliminada")
+        openContentManager(selectedCourseContent!)
+      }
+    } catch { toast.error("Error al eliminar evaluación") }
   }
 
   const addModule = async () => {
@@ -922,8 +957,7 @@ export default function CoursesPage() {
                                     <h4 className="text-lg font-black text-foreground">{modulo.nombre}</h4>
                                   </div>
                                   <div className="flex items-center gap-2">
-                                    <div className="flex items-center gap-2">
-                                    <Button variant="outline" size="sm" className="rounded-xl border-primary/20 hover:bg-primary/5 text-primary h-10 px-4 font-bold gap-2" onClick={() => openAddMaterial(modulo.idModulo)}>
+                                    <Button variant="outline" size="sm" className="rounded-xl border-primary/20 hover:bg-primary/5 text-primary h-10 px-4 font-bold gap-2" onClick={(e) => { e.stopPropagation(); openAddMaterial(modulo.idModulo); }}>
                                         <PlusCircle className="h-4 w-4" /> Clase
                                     </Button>
                                     {modulo.materiales && modulo.materiales.length > 0 && (
@@ -954,7 +988,6 @@ export default function CoursesPage() {
                                     </AlertDialog>
 
                                   </div>
-                              </div>
                               {openModuloId === modulo.idModulo && (
                                 <CardContent className="p-6 bg-muted/10">
                                   {modulo.materiales?.length > 0 ? (
@@ -1074,7 +1107,7 @@ export default function CoursesPage() {
                                       <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Aún no hay materiales en este módulo</p>
                                     </div>
                                   )}
-                              </CardContent>
+                                  </CardContent>
                               )}
                             </Card>
                         ))}
@@ -1098,7 +1131,59 @@ export default function CoursesPage() {
 
             <TabsContent value="foros" className="space-y-8 mt-0 animate-in slide-in-from-right-4 duration-500">
                 <div className="grid lg:grid-cols-12 gap-10">
-                  
+                    <div className="lg:col-span-4">
+                      <Card className="border-0 shadow-2xl rounded-[32px] overflow-hidden bg-slate-900 text-white p-8 relative">
+                            <div className="space-y-2">
+                                <div className="absolute top-0 right-0 p-6 opacity-10">
+                              <PlusCircle className="h-12 w-12" />
+                            </div>
+                            <h3 className="text-xl font-black mb-6 relative z-10 underline decoration-primary decoration-4 underline-offset-8">
+                              {isEditingForo ? "Editar Debate" : "Iniciar Debate"}
+                            </h3>
+                            <p className="text-muted-foreground text-sm font-medium">
+                              {isEditingForo ? "Actualiza los detalles de esta discusión académica." : "Crea un espacio para resolver dudas y compartir ideas."}
+                            </p>
+                        </div>
+                        
+                        <div className="space-y-5">
+                            {isEditingForo && (
+                              <Button variant="outline" className="w-full rounded-xl border-dashed h-10 text-xs font-bold" onClick={() => { setIsEditingForo(false); setNewForo({titulo:"", temaDiscusion:"", descripcion:""}); }}>
+                                Cancelar Edición
+                              </Button>
+                            )}
+                            <div className="space-y-2">
+                              <label className="text-slate-400 text-xs font-bold uppercase tracking-widest">Título de la Discusión</label>
+                              <Input 
+                                placeholder="Ej. Dudas sobre responsive design" 
+                                className="bg-white/10 border-white/10 text-white placeholder:text-slate-500 h-14 rounded-2xl focus:ring-primary" 
+                                value={newForo.titulo}
+                                onChange={(e) => setNewForo({...newForo, titulo: e.target.value})}
+                              />
+                            </div>
+                            <div className="space-y-2">
+                              <label className="text-slate-400 text-xs font-bold uppercase tracking-widest">Tema Clave</label>
+                              <Input 
+                                placeholder="Ej. Mobile First" 
+                                className="bg-white/10 border-white/10 text-white placeholder:text-slate-500 h-14 rounded-2xl focus:ring-primary"
+                                value={newForo.temaDiscusion}
+                                onChange={(e) => setNewForo({...newForo, temaDiscusion: e.target.value})}
+                              />
+                            </div>
+                            <div className="space-y-2">
+                              <label className="text-slate-400 text-xs font-bold uppercase tracking-widest">Contexto Extra</label>
+                              <Textarea 
+                                placeholder="Escribe aquí los puntos principales a debatir..." 
+                                className="bg-white/10 border-white/10 text-white  min-h-[120px]placeholder:text-slate-500 h-14 rounded-2xl focus:ring-primary"
+                                value={newForo.descripcion}
+                                onChange={(e) => setNewForo({...newForo, descripcion: e.target.value})}
+                              />
+                            </div>
+                            <Button className={`w-full h-15 rounded-2xl font-black text-lg shadow-xl ${isEditingForo ? 'bg-amber-500 hover:bg-amber-600 shadow-amber-500/10' : 'shadow-primary/10'}`} onClick={addForo}>
+                              {isEditingForo ? "Actualizar Foro" : "Publicar Foro"}
+                            </Button>
+                        </div>
+                      </Card>
+                  </div>
                   <div className="lg:col-span-8 space-y-6">
                       <div className="flex items-center justify-between pl-2">
                         <h3 className="text-xl font-black text-foreground flex items-center gap-3">
@@ -1170,62 +1255,165 @@ export default function CoursesPage() {
                       </div>
                   </div>
 
-                  <div className="lg:col-span-4">
-                      <Card className="bg-card border-border/40  rounded-[40px] p-10 space-y-8 sticky top-24">
-                        <div className="space-y-2">
-                            <h3 className="text-2xl font-black text-foreground">
-                              {isEditingForo ? "Editar Debate" : "Iniciar Debate"}
-                            </h3>
-                            <p className="text-muted-foreground text-sm font-medium">
-                              {isEditingForo ? "Actualiza los detalles de esta discusión académica." : "Crea un espacio para resolver dudas y compartir ideas."}
-                            </p>
-                        </div>
-                        
-                        <div className="space-y-5">
-                            {isEditingForo && (
-                              <Button variant="outline" className="w-full rounded-xl border-dashed h-10 text-xs font-bold" onClick={() => { setIsEditingForo(false); setNewForo({titulo:"", temaDiscusion:"", descripcion:""}); }}>
-                                Cancelar Edición
-                              </Button>
-                            )}
-                            <div className="space-y-2">
-                              <label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground ml-2">Título de la Discusión</label>
-                              <Input 
-                                placeholder="Ej. Dudas sobre responsive design" 
-                                className="h-14 rounded-2xl bg-muted/30 border-0 focus:ring-primary font-bold" 
-                                value={newForo.titulo}
-                                onChange={(e) => setNewForo({...newForo, titulo: e.target.value})}
-                              />
-                            </div>
-                            <div className="space-y-2">
-                              <label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground ml-2">Tema Clave</label>
-                              <Input 
-                                placeholder="Ej. Mobile First" 
-                                className="h-14 rounded-2xl bg-muted/30 border-0 focus:ring-primary font-bold" 
-                                value={newForo.temaDiscusion}
-                                onChange={(e) => setNewForo({...newForo, temaDiscusion: e.target.value})}
-                              />
-                            </div>
-                            <div className="space-y-2">
-                              <label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground ml-2">Contexto Extra</label>
-                              <Textarea 
-                                placeholder="Escribe aquí los puntos principales a debatir..." 
-                                className="rounded-2xl bg-muted/30 border-0 focus:ring-primary min-h-[120px] font-medium" 
-                                value={newForo.descripcion}
-                                onChange={(e) => setNewForo({...newForo, descripcion: e.target.value})}
-                              />
-                            </div>
-                            <Button className={`w-full h-15 rounded-2xl font-black text-lg shadow-xl ${isEditingForo ? 'bg-amber-500 hover:bg-amber-600 shadow-amber-500/10' : 'shadow-primary/10'}`} onClick={addForo}>
-                              {isEditingForo ? "Actualizar Foro" : "Publicar Foro"}
-                            </Button>
-                        </div>
-                      </Card>
-                  </div>
-
                 </div>
             </TabsContent>
             <TabsContent value="evaluaciones" className="space-y-8 mt-0 animate-in slide-in-from-right-4 duration-500">
-                <div className="grid lg:grid-cols-12 gap-10">
-                </div>
+                {isEvaluacionFormOpen ? (
+                   <EvaluacionForm 
+                     moduloId={selectedModuloForEval} 
+                     evaluacionToEdit={evaluacionToEdit}
+                     onSave={() => {
+                        setIsEvaluacionFormOpen(false);
+                        if (selectedCourseContent) openContentManager(selectedCourseContent);
+                     }}
+                     onCancel={() => setIsEvaluacionFormOpen(false)}
+                   />
+                ) : (
+                  <div className="grid lg:grid-cols-12 gap-10">
+                    {/* Columna Lateral: Selección de Módulos */}
+                    <div className="lg:col-span-4 space-y-6">
+                        <div className="bg-slate-900 rounded-[32px] p-8 text-white relative overflow-hidden">
+                          <div className="absolute top-0 right-0 p-6 opacity-10">
+                              <FileCheck className="h-12 w-12" />
+                          </div>
+                          <h4 className="text-xl font-black mb-6 relative z-10 underline decoration-primary decoration-4 underline-offset-8">Gestión de Exámenes</h4>
+                          <p className="text-slate-400 text-sm font-medium mb-8 relative z-10">Selecciona un módulo para gestionar sus evaluaciones y preguntas.</p>
+                          
+                          <div className="space-y-3 relative z-10">
+                              {contentModules.map((modulo: any) => (
+                                <button
+                                  key={modulo.idModulo}
+                                  onClick={() => setSelectedModuloForEval(modulo.idModulo)}
+                                  className={cn(
+                                    "w-full flex items-center justify-between p-4 rounded-2xl transition-all duration-300 group text-left",
+                                    selectedModuloForEval === modulo.idModulo
+                                      ? "bg-primary text-white shadow-xl scale-[1.02]"
+                                      : "bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/5"
+                                  )}
+                                >
+                                  <div className="flex items-center gap-3">
+                                    <div className={cn(
+                                        "h-8 w-8 rounded-lg flex items-center justify-center font-black text-xs transition-colors",
+                                        selectedModuloForEval === modulo.idModulo ? "bg-white text-primary" : "bg-white/10 text-slate-400"
+                                    )}>
+                                        {modulo.nombre.charAt(0)}
+                                    </div>
+                                    <span className="font-bold text-sm truncate max-w-[150px]">{modulo.nombre}</span>
+                                  </div>
+                                  <Badge className={cn(
+                                    "rounded-full h-6 px-2 font-black text-[10px]",
+                                    selectedModuloForEval === modulo.idModulo ? "bg-white/20 text-white" : "bg-white/5 text-slate-500"
+                                  )}>
+                                    {modulo.evaluaciones?.length || 0}
+                                  </Badge>
+                                </button>
+                              ))}
+                          </div>
+                        </div>
+                    </div>
+
+                    {/* Columna Principal: Listado de Evaluaciones */}
+                    <div className="lg:col-span-8">
+                        {selectedModuloForEval ? (
+                          <div className="space-y-6">
+                            <div className="flex items-center justify-between bg-card p-4 rounded-2xl border-0 shadow-xl">
+                                <div className="flex items-center gap-4">
+                                  <div className="h-14 w-14 rounded-[1.25rem] bg-emerald-500/10 flex items-center justify-center text-emerald-600">
+                                      <FileCheck className="h-8 w-8" />
+                                  </div>
+                                  <div>
+                                      <h6 className="text-xl font-black text-foreground">
+                                        {contentModules.find(m => m.idModulo === selectedModuloForEval)?.nombre}
+                                      </h6>
+                                      <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Listado de Evaluaciones</p>
+                                  </div>
+                                </div>
+                                <Button 
+                                  onClick={() => openAddEvaluacion(selectedModuloForEval)} 
+                                  className="rounded-2xl h-10 px-8 bg-emerald-500 text-white font-black shadow-lg shadow-emerald-500/20 hover:scale-[1.02] active:scale-95 transition-all gap-3"
+                                >
+                                  <PlusCircle className="h-5 w-5" /> Nueva Evaluación
+                                </Button>
+                            </div>
+
+                            <div className="grid gap-6">
+                                {contentModules.find(m => m.idModulo === selectedModuloForEval)?.evaluaciones?.length > 0 ? (
+                                  contentModules.find(m => m.idModulo === selectedModuloForEval).evaluaciones.map((eva: any) => (
+                                    <Card key={eva.idEvaluacion} className="border-none shadow-xl rounded-2xl overflow-hidden group hover:shadow-2xl transition-all duration-500">
+                                      <div className="px-4 flex items-center justify-between">
+                                          <div className="flex items-center gap-4">
+                                            <div className="h-14 w-14 rounded-2xl bg-muted flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
+                                                <ClipboardList className="h-8 w-8 text-muted-foreground" />
+                                            </div>
+                                            <div>
+                                                <h6 className="text-xl font-black text-foreground mb-1">{eva.titulo}</h6>
+                                                <div className="flex items-center gap-2">
+                                                  <Badge variant="outline" className="rounded-full px-3 py-0.5 border-emerald-500/20 text-emerald-600 font-bold text-[10px] uppercase tracking-tighter">
+                                                      {eva.preguntas?.length || 0} Preguntas
+                                                  </Badge>
+                                                  <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">
+                                                      Total: {eva.preguntas?.reduce((acc: number, p: any) => acc + (p.puntos || 0), 0)} Puntos
+                                                  </span>
+                                                </div>
+                                            </div>
+                                          </div>
+                                          <div className="flex items-center gap-3">
+                                            <Button 
+                                              onClick={() => openEditEvaluacion(eva)} 
+                                              variant="outline" 
+                                              className="h-12 w-12 rounded-2xl border-border hover:bg-muted text-foreground transition-all"
+                                            >
+                                                <Pencil className="h-5 w-5" />
+                                            </Button>
+                                            <AlertDialog>
+                                                <AlertDialogTrigger asChild>
+                                                  <Button variant="ghost" className="h-12 w-12 rounded-2xl text-rose-500 hover:bg-rose-50 transition-all">
+                                                      <Trash2 className="h-5 w-5" />
+                                                  </Button>
+                                                </AlertDialogTrigger>
+                                                <AlertDialogContent className="rounded-[32px]">
+                                                  <AlertDialogHeader>
+                                                      <AlertDialogTitle className="text-2xl font-black">Eliminar Evaluación</AlertDialogTitle>
+                                                      <AlertDialogDescription className="font-medium text-muted-foreground">
+                                                        ¿Estás absolutamente seguro de eliminar <b>"{eva.titulo}"</b>? Se perderán todas las preguntas y alternativas configuradas.
+                                                      </AlertDialogDescription>
+                                                  </AlertDialogHeader>
+                                                  <AlertDialogFooter className="p-6 bg-muted/5 mt-4 rounded-b-[32px]">
+                                                      <AlertDialogCancel className="rounded-xl font-bold">Cancelar</AlertDialogCancel>
+                                                      <AlertDialogAction onClick={() => deleteEvaluacion(eva.idEvaluacion)} className="rounded-xl bg-destructive font-black">Eliminar</AlertDialogAction>
+                                                  </AlertDialogFooter>
+                                                </AlertDialogContent>
+                                            </AlertDialog>
+                                          </div>
+                                      </div>
+                                    </Card>
+                                  ))
+                                ) : (
+                                  <div className="p-20 text-center bg-card rounded-[32px] border-2 border-dashed border-border/60">
+                                    <div className="h-20 w-20 bg-muted rounded-[2rem] flex items-center justify-center mx-auto mb-6 opacity-40">
+                                        <FileCheck className="h-10 w-10" />
+                                    </div>
+                                    <h5 className="text-lg font-black text-foreground mb-2">No hay evaluaciones</h5>
+                                    <p className="text-muted-foreground max-w-xs mx-auto font-medium">Comienza creando el primer examen para este módulo haciendo clic en el botón superior.</p>
+                                  </div>
+                                )}
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="h-full min-h-[500px] flex flex-col items-center justify-center text-center p-10 bg-card rounded-[32px] border border-border/40 shadow-inner">
+                            <div className="relative mb-8">
+                                <div className="h-32 w-32 bg-primary/5 rounded-[3rem] animate-pulse" />
+                                <div className="absolute inset-0 flex items-center justify-center text-primary">
+                                  <MousePointer2 className="h-12 w-12" />
+                                </div>
+                            </div>
+                            <h4 className="text-2xl font-black text-foreground mb-4">Selecciona un Módulo</h4>
+                            <p className="text-muted-foreground max-w-sm mx-auto font-medium">Para gestionar las evaluaciones, primero debes elegir un módulo del listado a la izquierda.</p>
+                          </div>
+                        )}
+                    </div>
+                  </div>
+                )}
             </TabsContent>
         </Tabs>
 
@@ -1306,9 +1494,6 @@ export default function CoursesPage() {
                         </DialogDescription>
                     </div>
                 </div>
-                <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 rounded-full" onClick={() => setIsMaterialDialogOpen(false)}>
-                    <X className="h-5 w-5" />
-                </Button>
             </div>
 
             <div className="p-8">
@@ -1723,6 +1908,8 @@ export default function CoursesPage() {
             </div>
           </DialogContent>
         </Dialog>
+
+
       </div>
     )
   }

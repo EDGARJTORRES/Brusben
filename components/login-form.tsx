@@ -256,7 +256,7 @@ export function LoginForm() {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="text-center lg:text-left">
-        <h2 className="text-3xl font-bold text-foreground dark:text-primary-2">Iniciar Sesión</h2>
+        <h2 className="text-3xl font-bold text-foreground">Iniciar Sesión</h2>
         <p className="mt-2 text-muted-foreground">Ingresa tus credenciales para acceder a tu cuenta</p>
       </div>
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -267,7 +267,7 @@ export function LoginForm() {
             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input id="email" type="email" placeholder="tu@email.com" value={email}
               onChange={(e) => { setEmail(e.target.value); if (error) setError(null) }}
-              className="pl-10 h-12 bg-secondary/50 border-border dark:border-foreground"
+              className="pl-10 h-12 border-border bg-card"
               autoComplete="email" />
           </div>
         </div>
@@ -277,7 +277,7 @@ export function LoginForm() {
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input id="password" type={showPassword ? "text" : "password"} placeholder="••••••••" value={password}
               onChange={(e) => { setPassword(e.target.value); if (error) setError(null) }}
-              className="pl-10 pr-10 h-12 bg-secondary/50 border-border dark:border-foreground"
+              className="pl-10 pr-10 h-12 bg-card border-border"
               autoComplete="current-password" />
             <button type="button" onClick={() => setShowPassword(!showPassword)}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">

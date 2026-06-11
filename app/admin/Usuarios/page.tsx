@@ -613,9 +613,13 @@ export default function UsuariosPage() {
                       maxLength={8}
                       className="h-12 pl-11 rounded-2xl  bg-card  focus-visible:ring-2 focus-visible:ring-primary/20"
                       value={formData.dni}
-                      onChange={(e) =>
-                        setFormData({ ...formData, dni: e.target.value })
-                      }
+                      onChange={(e) => {
+                        const soloNumeros = e.target.value.replace(/\D/g, "");
+                        setFormData({
+                          ...formData,
+                          dni: soloNumeros,
+                        });
+                      }}
                       required
                     />
                   </div>
@@ -638,9 +642,13 @@ export default function UsuariosPage() {
                       maxLength={9}
                       className="h-12 pl-11 rounded-2xl  bg-card  focus-visible:ring-2 focus-visible:ring-primary/20"
                       value={formData.nmrCelular || ""}
-                      onChange={(e) =>
-                        setFormData({ ...formData, nmrCelular: e.target.value })
-                      }
+                      onChange={(e) => {
+                        const soloNumeros = e.target.value.replace(/\D/g, "");
+                        setFormData({
+                          ...formData,
+                          nmrCelular: soloNumeros,
+                        });
+                      }}
                     />
                   </div>
                 </div>
