@@ -25,11 +25,6 @@ public class ControlAcademicoService {
     @Autowired
     private ModuloRepository moduloRepo;
 
-    /**
-     * Para cada combinación única (estudiante × curso) con pago PAGADO,
-     * calcula cuántas evaluaciones tiene el curso, cuántas ha completado
-     * el estudiante y su promedio de mejor nota por evaluación.
-     */
     @Transactional(readOnly = true)
     public List<ControlAcademicoDTO> obtenerReporteGeneral() {
 
@@ -39,7 +34,8 @@ public class ControlAcademicoService {
         // Deduplicar por (idUsuario, idCurso) — un alumno puede tener varios pagos
         Map<String, Pago> inscritos = new LinkedHashMap<>();
         for (Pago p : pagados) {
-            if (p.getUsuario() == null || p.getCurso() == null) continue;
+            if (p.getUsuario() == null || p.getCurso() == null)
+                continue;
             String key = p.getUsuario().getIdUsuario() + "_" + p.getCurso().getIdCurso();
             inscritos.putIfAbsent(key, p);
         }
@@ -51,50 +47,63 @@ public class ControlAcademicoService {
 
         for (Pago p : inscritos.values()) {
             try {
-                Usuario  usuario = p.getUsuario();
-                Curso    curso   = p.getCurso();
+                Usuario usuario = p.getUsuario();
+                Curso curso = p.getCurso();
 
                 // --- Evaluaciones del curso ---
                 List<Evaluacion> evsDelCurso = evsPorCurso.computeIfAbsent(
-                    curso.getIdCurso(), idC -> {
-                        List<Modulo> modulos = moduloRepo.findByCursoIdCursoOrderByOrdenAsc(idC);
-                        List<Evaluacion> all = new ArrayList<>();
-                        for (Modulo m : modulos) {
-                            List<Evaluacion> ev = evaluacionRepo.findByModuloIdModulo(m.getIdModulo());
-                            if (ev != null) all.addAll(ev);
-                        }
-                        return all;
-                    }
-                );
+                        curso.getIdCurso(), idC -> {
+                            List<Modulo> modulos = moduloRepo.findByCursoIdCursoOrderByOrdenAsc(idC);
+                            List<Evaluacion> all = new ArrayList<>();
+                            for (Modulo m : modulos) {
+                                List<Evaluacion> ev = evaluacionRepo.findByModuloIdModulo(m.getIdModulo());
+                                if (ev != null)
+                                    all.addAll(ev);
+                            }
+                            return all;
+                        });
 
                 // --- Intentos del estudiante ---
-                List<IntentoEvaluacion> intentosUsuario =
-                    intentoRepo.findByUsuario_IdUsuario(usuario.getIdUsuario());
+                List<IntentoEvaluacion> intentosUsuario = intentoRepo.findByUsuario_IdUsuario(usuario.getIdUsuario());
 
                 Set<Integer> idsEvCurso = evsDelCurso.stream()
-                    .map(Evaluacion::getIdEvaluacion)
-                    .collect(Collectors.toSet());
+                        .map(Evaluacion::getIdEvaluacion)
+                        .collect(Collectors.toSet());
 
                 List<IntentoEvaluacion> intentosCurso = intentosUsuario.stream()
-                    .filter(i -> i.getEvaluacion() != null
-                              && idsEvCurso.contains(i.getEvaluacion().getIdEvaluacion()))
-                    .collect(Collectors.toList());
+                        .filter(i -> i.getEvaluacion() != null
+                                && idsEvCurso.contains(i.getEvaluacion().getIdEvaluacion()))
+                        .collect(Collectors.toList());
 
-                // Evaluaciones únicas intentadas al menos una vez
-                long completadas = intentosCurso.stream()
-                    .map(i -> i.getEvaluacion().getIdEvaluacion())
-                    .distinct().count();
+                // Promedio: mejor nota por cada evaluación del curso (Normalizada a escala
+                // 0-20)
+                double sumaPorcentajes = 0;
+                int completadas = 0;
 
-                // Promedio: mejor nota por cada evaluación completada
-                double sumaNotas = 0;
-                int    countConNota = 0;
-                for (Integer idEv : idsEvCurso) {
-                    double mejor = intentosCurso.stream()
-                        .filter(i -> i.getEvaluacion().getIdEvaluacion().equals(idEv))
-                        .filter(i -> i.getNota() != null)
-                        .mapToDouble(IntentoEvaluacion::getNota)
-                        .max().orElse(-1);
-                    if (mejor >= 0) { sumaNotas += mejor; countConNota++; }
+                for (Evaluacion ev : evsDelCurso) {
+                    double maxPuntos = 0;
+                    if (ev.getPreguntas() != null) {
+                        for (Pregunta pre : ev.getPreguntas()) {
+                            if (pre.getPuntos() != null) {
+                                maxPuntos += pre.getPuntos().doubleValue();
+                            }
+                        }
+                    }
+
+                    if (maxPuntos <= 0)
+                        continue;
+
+                    double maxNotaIntento = intentosCurso.stream()
+                            .filter(i -> i.getEvaluacion().getIdEvaluacion().equals(ev.getIdEvaluacion()))
+                            .filter(i -> i.getNota() != null)
+                            .mapToDouble(IntentoEvaluacion::getNota)
+                            .max().orElse(-1);
+
+                    if (maxNotaIntento >= 0) {
+                        // Normalizamos a base 20 y sumamos
+                        sumaPorcentajes += (maxNotaIntento / maxPuntos) * 20;
+                        completadas++;
+                    }
                 }
 
                 ControlAcademicoDTO dto = new ControlAcademicoDTO();
@@ -103,18 +112,31 @@ public class ControlAcademicoService {
                 dto.setNombreEstudiante(usuario.getNombres());
                 dto.setNombreCurso(curso.getTitulo());
                 dto.setTotalEvaluaciones(evsDelCurso.size());
-                dto.setEvaluacionesCompletadas((int) completadas);
-                dto.setPromedioNotas(countConNota > 0 ? sumaNotas / countConNota : 0.0);
+                dto.setEvaluacionesCompletadas(completadas);
 
-                boolean completo = evsDelCurso.size() > 0
-                    && completadas >= evsDelCurso.size();
-                dto.setEstadoProgreso(completo ? "COMPLETADO" : "EN_PROGRESO");
+                // El promedio se divide entre el TOTAL de evaluaciones del curso
+                double promedioFinal = evsDelCurso.isEmpty() ? 0.0 : sumaPorcentajes / evsDelCurso.size();
+                dto.setPromedioNotas(promedioFinal);
+
+                // El certificado solo se puede generar si:
+                // 1. Ha completado todas las evaluaciones.
+                // 2. El promedio es mayor o igual a 11.
+                boolean todasCompletas = evsDelCurso.size() > 0 && completadas >= evsDelCurso.size();
+                boolean aprobadoOriginal = promedioFinal >= 11.0;
+
+                if (todasCompletas && aprobadoOriginal) {
+                    dto.setEstadoProgreso("COMPLETADO");
+                } else if (todasCompletas && !aprobadoOriginal) {
+                    dto.setEstadoProgreso("DESAPROBADO");
+                } else {
+                    dto.setEstadoProgreso("EN_PROGRESO");
+                }
 
                 reporte.add(dto);
 
             } catch (Exception e) {
                 System.err.println("[ControlAcademico] Error en pago id="
-                    + p.getIdPago() + ": " + e.getMessage());
+                        + p.getIdPago() + ": " + e.getMessage());
             }
         }
 

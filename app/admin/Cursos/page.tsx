@@ -1980,7 +1980,9 @@ export default function CoursesPage() {
             {paginatedCourses.map((course: any) => (
               <Card
                 key={course.idCurso}
-                className="p-0 group rounded-3xl bg-card ring-1 ring-slate-100 h-full flex flex-col justify-between"
+                className="p-0 group  h-full flex flex-col justify-between 
+                
+                bg-card shadow-md dark:border border-0 rounded-3xl overflow-hidden"
               >
                 {/* Imagen */}
                 <div className="relative h-30 overflow-hidden rounded-t-3xl bg-slate-100">

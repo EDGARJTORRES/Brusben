@@ -425,17 +425,23 @@ export default function ClasePage() {
                           </button>
                         ))}
 
-                        {modulo.evaluaciones?.map((eva: any, eIdx: number) => {
+                        {modulo.evaluaciones?.map((eva: any) => {
                           const misIntentos = intentos.filter(i => i.evaluacion?.idEvaluacion === eva.idEvaluacion)
                           const numIntentos = misIntentos.length
-                          const aprobado = misIntentos.some(i => i.nota >= 14) // Assuming 14 is passing
                           
-                          // Locking logic:
-                          // An evaluation is locked if:
-                          // 1. It's not the first one in the WHOLE list of evaluations of the module
-                          // 2. AND the previous one hasn't been attempted/passed.
-                          // Let's simplify: must have at least one attempt in the previous one to unlock.
-                          const isLocked = eIdx > 0 && !intentos.some(i => i.evaluacion?.idEvaluacion === modulo.evaluaciones?.[eIdx - 1]?.idEvaluacion)
+                          // Calcular lista plana de todas las evaluaciones del curso para verificar secuencia global
+                          const allEvaluaciones = modulos.flatMap(m => m.evaluaciones || []).sort((a, b) => {
+                             // Ordenar por el orden del módulo y luego por ID si es necesario
+                             return 0; // El orden natural de modulos.flatMap ya sigue el orden de los módulos
+                          })
+
+                          const currentIndex = allEvaluaciones.findIndex(e => e.idEvaluacion === eva.idEvaluacion)
+                          
+                          // Una evaluación está bloqueada si existe alguna evaluación previa en el curso
+                          // que no tiene ningún intento registrado.
+                          const isLocked = currentIndex > 0 && !allEvaluaciones.slice(0, currentIndex).every(prevEva => 
+                             intentos.some(i => i.evaluacion?.idEvaluacion === prevEva.idEvaluacion)
+                          )
                           
                           return (
                             <button

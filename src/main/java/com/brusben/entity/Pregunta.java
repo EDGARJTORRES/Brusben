@@ -27,6 +27,12 @@ public class Pregunta {
     @Column(name = "puntos")
     private Integer puntos;
 
+    @Column(name = "tipo_pregunta")
+    private String tipoPregunta = "marcar";
+
+    @Column(name = "imagen_url", columnDefinition = "TEXT")
+    private String imagenUrl;
+
     @OneToMany(mappedBy = "pregunta", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
     private List<Opcion> opciones;
@@ -64,6 +70,22 @@ public class Pregunta {
 
     public void setPuntos(Integer puntos) {
         this.puntos = puntos;
+    }
+
+    public String getTipoPregunta() {
+        return tipoPregunta;
+    }
+
+    public void setTipoPregunta(String tipoPregunta) {
+        this.tipoPregunta = tipoPregunta;
+    }
+
+    public String getImagenUrl() {
+        return imagenUrl;
+    }
+
+    public void setImagenUrl(String imagenUrl) {
+        this.imagenUrl = imagenUrl;
     }
 
     public List<Opcion> getOpciones() {

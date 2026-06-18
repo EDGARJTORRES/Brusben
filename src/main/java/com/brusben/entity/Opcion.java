@@ -25,6 +25,9 @@ public class Opcion {
     @Column(name = "es_correcta")
     private Boolean esCorrecta = false;
 
+    @Column(name = "texto_unir", columnDefinition = "TEXT")
+    private String textoUnir;
+
     public Opcion() {
     }
 
@@ -58,5 +61,13 @@ public class Opcion {
 
     public void setEsCorrecta(Boolean esCorrecta) {
         this.esCorrecta = esCorrecta;
+    }
+
+    public String getTextoUnir() {
+        return textoUnir;
+    }
+
+    public void setTextoUnir(String textoUnir) {
+        this.textoUnir = textoUnir;
     }
 }

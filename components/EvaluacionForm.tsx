@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Plus, Trash2, CheckCircle2, Circle, AlertCircle, ArrowLeft, Save, X, PlusCircle } from "lucide-react"
+import { Plus, Trash2, CheckCircle2, Circle, AlertCircle, ArrowLeft, Save, X, PlusCircle, Image as ImageIcon, Link2, Upload } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -11,17 +11,27 @@ import { toast } from "sonner"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
 interface Opcion {
   idOpcion?: number
   textoOpcion: string
   esCorrecta: boolean
+  textoUnir?: string
 }
 
 interface Pregunta {
   idPregunta?: number
   textoPregunta: string
   puntos: number
+  tipoPregunta: string
+  imagenUrl?: string
   opciones: Opcion[]
 }
 
@@ -50,6 +60,7 @@ export default function EvaluacionForm({ moduloId, evaluacionToEdit, onSave, onC
       {
         textoPregunta: "",
         puntos: 1,
+        tipoPregunta: "marcar",
         opciones: [
           { textoOpcion: "", esCorrecta: true },
           { textoOpcion: "", esCorrecta: false }
@@ -70,6 +81,7 @@ export default function EvaluacionForm({ moduloId, evaluacionToEdit, onSave, onC
           {
             textoPregunta: "",
             puntos: 1,
+            tipoPregunta: "marcar",
             opciones: [
               { textoOpcion: "", esCorrecta: true },
               { textoOpcion: "", esCorrecta: false }
@@ -88,6 +100,7 @@ export default function EvaluacionForm({ moduloId, evaluacionToEdit, onSave, onC
         {
           textoPregunta: "",
           puntos: 1,
+          tipoPregunta: "marcar",
           opciones: [
             { textoOpcion: "", esCorrecta: true },
             { textoOpcion: "", esCorrecta: false }
@@ -138,6 +151,31 @@ export default function EvaluacionForm({ moduloId, evaluacionToEdit, onSave, onC
       newPreguntas[pIdx].opciones[oIdx] = { ...newPreguntas[pIdx].opciones[oIdx], [field]: value }
     }
     setFormData({ ...formData, preguntas: newPreguntas })
+  }
+
+  const handleImageUpload = async (pIdx: number, file: File) => {
+    const formData = new FormData()
+    formData.append("file", file)
+
+    try {
+      setLoading(true)
+      const res = await fetch("http://localhost:8081/api/evaluaciones/upload-image", {
+        method: "POST",
+        body: formData
+      })
+
+      if (res.ok) {
+        const data = await res.json()
+        updatePregunta(pIdx, "imagenUrl", data.relativeUrl)
+        toast.success("Imagen subida correctamente")
+      } else {
+        toast.error("Error al subir la imagen")
+      }
+    } catch (error) {
+      toast.error("Error de conexión al subir imagen")
+    } finally {
+      setLoading(false)
+    }
   }
 
   const handleSave = async () => {
@@ -300,15 +338,90 @@ export default function EvaluacionForm({ moduloId, evaluacionToEdit, onSave, onC
                         placeholder="Escribe el enunciado de la pregunta..."
                         className="rounded-xl h-12 font-bold border-none bg-transparent focus-visible:ring-0 text-xl p-0 placeholder:text-muted-foreground/30"
                       />
-                      <div className="flex items-center gap-2">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Puntaje:</Label>
-                        <Input 
-                          type="number"
-                          value={pregunta.puntos}
-                          onChange={(e) => updatePregunta(pIdx, "puntos", Number(e.target.value))}
-                          className="w-24 rounded-xl h-10 text-center font-bold bg-muted/30 border-none"
-                        />
+                      <div className="flex items-center gap-6">
+                        <div className="flex items-center gap-2">
+                          <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground whitespace-nowrap">Tipo:</Label>
+                          <Select 
+                            value={pregunta.tipoPregunta} 
+                            onValueChange={(val) => updatePregunta(pIdx, "tipoPregunta", val)}
+                          >
+                            <SelectTrigger className="w-40 h-10 rounded-xl font-bold bg-muted/30 border-none">
+                              <SelectValue placeholder="Tipo" />
+                            </SelectTrigger>
+                            <SelectContent className="rounded-xl border-none shadow-2xl">
+                              <SelectItem value="marcar" className="font-bold">Para Marcar</SelectItem>
+                              <SelectItem value="unir" className="font-bold">Para Unir</SelectItem>
+                              <SelectItem value="imagen" className="font-bold">Con Imagen</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Puntos:</Label>
+                          <Input 
+                            type="number"
+                            value={pregunta.puntos}
+                            onChange={(e) => updatePregunta(pIdx, "puntos", Number(e.target.value))}
+                            className="w-20 rounded-xl h-10 text-center font-bold bg-muted/30 border-none"
+                          />
+                        </div>
                       </div>
+
+                      {pregunta.tipoPregunta === 'imagen' && (
+                        <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                          <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                            <ImageIcon className="h-3 w-3" /> Imagen de la Pregunta
+                          </Label>
+                          
+                          <div className="flex gap-4">
+                            <div className="flex-1 space-y-2">
+                              <p className="text-[10px] font-bold text-muted-foreground mb-1">Subir archivo (PNG, JPG):</p>
+                              <div className="relative">
+                                <Input 
+                                  type="file"
+                                  accept="image/*"
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0]
+                                    if (file) handleImageUpload(pIdx, file)
+                                  }}
+                                  className="hidden"
+                                  id={`file-upload-${pIdx}`}
+                                />
+                                <Label 
+                                  htmlFor={`file-upload-${pIdx}`}
+                                  className="flex items-center gap-2 px-4 h-12 rounded-xl bg-primary/5 text-primary border-2 border-dashed border-primary/20 hover:bg-primary/10 cursor-pointer font-bold transition-all"
+                                >
+                                  <Upload className="h-4 w-4" />
+                                  {loading ? "Subiendo..." : "Seleccionar Archivo"}
+                                </Label>
+                              </div>
+                            </div>
+
+                            <div className="flex-1 space-y-2">
+                              <p className="text-[10px] font-bold text-muted-foreground mb-1">O pegar URL:</p>
+                              <Input 
+                                value={pregunta.imagenUrl || ""}
+                                onChange={(e) => updatePregunta(pIdx, "imagenUrl", e.target.value)}
+                                placeholder="https://ejemplo.com/imagen.jpg"
+                                className="rounded-xl h-12 font-medium bg-muted/20 border-muted-foreground/10"
+                              />
+                            </div>
+                          </div>
+
+                          {pregunta.imagenUrl && (
+                            <div className="mt-2 rounded-xl overflow-hidden border border-muted-foreground/10 w-full max-w-sm relative group/img">
+                              <img src={pregunta.imagenUrl} alt="Vista previa" className="w-full h-auto object-cover max-h-48" />
+                              <Button
+                                variant="destructive"
+                                size="icon"
+                                onClick={() => updatePregunta(pIdx, "imagenUrl", "")}
+                                className="absolute top-2 right-2 h-8 w-8 rounded-lg opacity-0 group-hover/img:opacity-100 transition-opacity"
+                              >
+                                <X className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -328,18 +441,29 @@ export default function EvaluacionForm({ moduloId, evaluacionToEdit, onSave, onC
                           >
                             {opcion.esCorrecta ? <CheckCircle2 className="h-6 w-6" /> : <Circle className="h-6 w-6" />}
                           </button>
-                          <div className="relative flex-1">
+                          <div className="relative flex-1 flex flex-col gap-2">
                             <Input 
                               value={opcion.textoOpcion}
                               onChange={(e) => updateOpcion(pIdx, oIdx, "textoOpcion", e.target.value)}
-                              placeholder={`Escribe la opción ${oIdx + 1}`}
+                              placeholder={pregunta.tipoPregunta === 'unir' ? "Lado A (Concepto)" : `Escribe la opción ${oIdx + 1}`}
                               className={cn(
                                 "rounded-2xl h-12 font-medium border-muted-foreground/10 px-5",
                                 opcion.esCorrecta && "border-emerald-500/30 bg-emerald-500/5 ring-1 ring-emerald-500/10"
                               )}
                             />
+                            {pregunta.tipoPregunta === 'unir' && (
+                              <div className="flex items-center gap-2 animate-in fade-in slide-in-from-left-2 duration-300">
+                                <Link2 className="h-4 w-4 text-primary" />
+                                <Input 
+                                  value={opcion.textoUnir || ""}
+                                  onChange={(e) => updateOpcion(pIdx, oIdx, "textoUnir", e.target.value)}
+                                  placeholder="Lado B (Definición/Par)"
+                                  className="rounded-xl h-10 font-bold border-dashed border-primary/30 bg-primary/5 px-4 text-sm"
+                                />
+                              </div>
+                            )}
                             {opcion.esCorrecta && (
-                               <Badge className="absolute right-4 top-1/2 -translate-y-1/2 bg-emerald-500 text-white text-[8px] font-black uppercase">Correcta</Badge>
+                               <Badge className="absolute right-4 top-4 bg-emerald-500 text-white text-[8px] font-black uppercase">Correcta</Badge>
                             )}
                           </div>
                           <Button 

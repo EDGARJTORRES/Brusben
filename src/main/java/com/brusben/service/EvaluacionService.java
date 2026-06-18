@@ -68,6 +68,8 @@ public class EvaluacionService {
                 Pregunta p = new Pregunta();
                 p.setTextoPregunta(pDto.getTextoPregunta());
                 p.setPuntos(pDto.getPuntos());
+                p.setTipoPregunta(pDto.getTipoPregunta());
+                p.setImagenUrl(pDto.getImagenUrl());
                 p.setEvaluacion(evaluacion);
 
                 List<Opcion> opciones = new ArrayList<>();
@@ -76,6 +78,7 @@ public class EvaluacionService {
                         Opcion o = new Opcion();
                         o.setTextoOpcion(oDto.getTextoOpcion());
                         o.setEsCorrecta(oDto.getEsCorrecta());
+                        o.setTextoUnir(oDto.getTextoUnir());
                         o.setPregunta(p);
                         opciones.add(o);
                     }
@@ -97,9 +100,10 @@ public class EvaluacionService {
     private EvaluacionDTO convertToDTO(Evaluacion e) {
         List<PreguntaDTO> pDtos = e.getPreguntas().stream().map(p -> {
             List<OpcionDTO> oDtos = p.getOpciones().stream()
-                    .map(o -> new OpcionDTO(o.getIdOpcion(), o.getTextoOpcion(), o.getEsCorrecta()))
+                    .map(o -> new OpcionDTO(o.getIdOpcion(), o.getTextoOpcion(), o.getEsCorrecta(), o.getTextoUnir()))
                     .collect(Collectors.toList());
-            return new PreguntaDTO(p.getIdPregunta(), p.getTextoPregunta(), p.getPuntos(), oDtos);
+            return new PreguntaDTO(p.getIdPregunta(), p.getTextoPregunta(), p.getPuntos(), p.getTipoPregunta(),
+                    p.getImagenUrl(), oDtos);
         }).collect(Collectors.toList());
 
         return new EvaluacionDTO(e.getIdEvaluacion(), e.getModulo().getIdModulo(), e.getTitulo(), e.getDescripcion(),

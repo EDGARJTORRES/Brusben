@@ -302,6 +302,7 @@ export default function EstudiantesPage() {
 
       {/* MODAL DETALLE — sin cambios */}
       <Dialog open={isDetailOpen} onOpenChange={setIsDetailOpen}>
+
         <DialogContent className="sm:max-w-[560px] p-0 overflow-hidden border-none shadow-2xl rounded-3xl">
           <VisuallyHidden.Root>
             <DialogTitle>{selectedCourse?.titulo || "Detalle del curso"}</DialogTitle>
@@ -367,7 +368,11 @@ export default function EstudiantesPage() {
 
       {/* NUEVO: MODAL DE CONFIRMACIÓN DE ÉXITO */}
       <Dialog open={isSuccessOpen} onOpenChange={setIsSuccessOpen}>
-        <DialogContent className="sm:max-w-[420px] p-0 overflow-hidden border-none shadow-2xl rounded-3xl">
+
+        <DialogContent className="sm:max-w-[420px] p-0 overflow-hidden border-none shadow-2xl rounded-3xl bg-card">
+          <DialogHeader>
+            <DialogTitle className="text-card"></DialogTitle>
+          </DialogHeader>
           {enrolledCourse && (
             <div className="flex flex-col items-center text-center p-8 gap-5">
               

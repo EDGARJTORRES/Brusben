@@ -6,15 +6,20 @@ public class PreguntaDTO {
     private Integer idPregunta;
     private String textoPregunta;
     private Integer puntos;
+    private String tipoPregunta;
+    private String imagenUrl;
     private List<OpcionDTO> opciones;
 
     public PreguntaDTO() {
     }
 
-    public PreguntaDTO(Integer idPregunta, String textoPregunta, Integer puntos, List<OpcionDTO> opciones) {
+    public PreguntaDTO(Integer idPregunta, String textoPregunta, Integer puntos, String tipoPregunta, String imagenUrl,
+            List<OpcionDTO> opciones) {
         this.idPregunta = idPregunta;
         this.textoPregunta = textoPregunta;
         this.puntos = puntos;
+        this.tipoPregunta = tipoPregunta;
+        this.imagenUrl = imagenUrl;
         this.opciones = opciones;
     }
 
@@ -40,6 +45,22 @@ public class PreguntaDTO {
 
     public void setPuntos(Integer puntos) {
         this.puntos = puntos;
+    }
+
+    public String getTipoPregunta() {
+        return tipoPregunta;
+    }
+
+    public void setTipoPregunta(String tipoPregunta) {
+        this.tipoPregunta = tipoPregunta;
+    }
+
+    public String getImagenUrl() {
+        return imagenUrl;
+    }
+
+    public void setImagenUrl(String imagenUrl) {
+        this.imagenUrl = imagenUrl;
     }
 
     public List<OpcionDTO> getOpciones() {
