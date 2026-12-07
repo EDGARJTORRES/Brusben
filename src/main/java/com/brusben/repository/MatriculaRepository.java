@@ -9,5 +9,11 @@ import java.util.Optional;
 
 public interface MatriculaRepository extends JpaRepository<Matricula, Integer> {
     List<Matricula> findByUsuario(Usuario usuario);
+
     Optional<Matricula> findByUsuarioAndCurso(Usuario usuario, Curso curso);
+
+    List<Matricula> findByUsuario_IdUsuario(Integer idUsuario);
+
+    List<Matricula> findByCurso_IdCurso(Integer idCurso);
 }
+

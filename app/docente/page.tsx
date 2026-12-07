@@ -189,7 +189,7 @@ export default function TeacherDashboard() {
         <div>
           <h4 className="text-2xl font-black text-foreground flex items-center gap-2 flex-wrap">
             <Sparkles className="h-6 w-6 text-primary flex-shrink-0" />
-            {getGreeting()}, {user?.nombre ?? "Admin"} 👋
+            {getGreeting()}, {user?.nombre ?? "Docente"} 👋
           </h4>
           <p className="text-muted-foreground text-sm mt-1">
              Gestiona tus cursos y monitorea el progreso de tus estudiantes en <span className="text-foreground font-bold">Brusben E.I.R.L </span>.

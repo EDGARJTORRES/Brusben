@@ -22,9 +22,9 @@ public class BrusbenApplication {
         return args -> {
             // Inicializar Roles (solo si no existen)
             if (rolRepository.count() == 0) {
-                rolRepository.save(new Rol(1, "admin", "Super administrador del sistema"));
-                rolRepository.save(new Rol(2, "docente", "Docente que dicta cursos"));
-                rolRepository.save(new Rol(3, "estudiante", "Estudiante matriculado"));
+                rolRepository.save(new Rol(1, "Administrador", "Super administrador del sistema"));
+                rolRepository.save(new Rol(2, "Docente", "Docente que dicta cursos"));
+                rolRepository.save(new Rol(3, "Estudiante", "Estudiante matriculado"));
                 System.out.println(">>> Roles inicializados correctamente");
             }
         };

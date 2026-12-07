@@ -19,6 +19,7 @@ import {
   Settings,
   Monitor,
   Tag,
+  Award,
   HelpCircle,
   ClipboardList,
   TrendingUp,
@@ -106,6 +107,12 @@ const getMenuGroups = (totalMatriculas: number): MenuItem[] => [
     icon:  Monitor,
     label: "Control Académico",
     href: "/admin/controlacademico",
+  },
+  {
+    type: "single",
+    icon:  Award,
+    label: "Calificaciones",
+    href: "/admin/calificaciones",
   },
   {
     type: "single",

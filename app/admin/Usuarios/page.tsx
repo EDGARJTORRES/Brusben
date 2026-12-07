@@ -85,9 +85,9 @@ interface Usuario {
 }
 
 const ROLES = [
-  { id: 1, name: "admin", label: "Administrador", color: "bg-purple-400/10 text-purple-400 border-purple-400/20" },
-  { id: 2, name: "docente", label: "Docente", color: "bg-blue-400/10 text-blue-400 border-blue-400/20" },
-  { id: 3, name: "estudiante", label: "Estudiante", color: "bg-emerald-400/10 text-emerald-400 border-emerald-400/20" },
+  { id: 1, name: "Administrador", label: "Administrador", color: "bg-purple-400/10 text-purple-400 border-purple-400/20" },
+  { id: 2, name: "Docente", label: "Docente", color: "bg-blue-400/10 text-blue-400 border-blue-400/20" },
+  { id: 3, name: "Estudiante", label: "Estudiante", color: "bg-emerald-400/10 text-emerald-400 border-emerald-400/20" },
 ]
 
 export default function UsuariosPage() {

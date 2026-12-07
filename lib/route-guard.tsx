@@ -84,12 +84,25 @@ export function RouteGuard({
 function LoadingScreen() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="flex flex-col items-center gap-4">
-        <div className="h-10 w-10 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
-        <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">
-          Verificando acceso...
-        </p>
+      <div className="flex flex-col items-center gap-6">
+        
+        {/* Spinner minimalista */}
+        <div className="relative h-12 w-12">
+          <div className="absolute inset-0 rounded-full border-2 border-border" />
+          <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-primary animate-spin" />
+        </div>
+
+        {/* Texto */}
+        <div className="text-center">
+          <p className="text-sm font-medium text-foreground">
+            Verificando acceso
+          </p>
+          <p className="text-xs text-muted-foreground mt-1">
+            Espere un momento...
+          </p>
+        </div>
+
       </div>
     </div>
-  )
+  );
 }

@@ -42,9 +42,9 @@ interface ChangePasswordForm {
 }
 
 const ROLES = [
-  { id: 1, name: "admin", label: "Administrador", color: "bg-purple-500/10 text-purple-600 border-purple-200" },
-  { id: 2, name: "docente", label: "Docente", color: "bg-blue-500/10 text-blue-600 border-blue-200" },
-  { id: 3, name: "estudiante", label: "Estudiante", color: "bg-emerald-500/10 text-emerald-600 border-emerald-200" },
+  { id: 1, name: "Administrador", label: "Administrador", color: "bg-purple-500/10 text-purple-600 border-purple-200" },
+  { id: 2, name: "Docente", label: "Docente", color: "bg-blue-500/10 text-blue-600 border-blue-200" },
+  { id: 3, name: "Estudiante", label: "Estudiante", color: "bg-emerald-500/10 text-emerald-600 border-emerald-200" },
 ]
 
 export default function PerfilPage() {
