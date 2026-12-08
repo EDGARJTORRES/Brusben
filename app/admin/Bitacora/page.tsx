@@ -82,9 +82,9 @@ export default function BitacoraPage() {
 
       const [logsResponse, usersResponse] = await Promise.all([
 
-        fetch("http://localhost:8081/api/auditoria"),
+        fetch("https://brusben-backend.onrender.com/api/auditoria"),
 
-        fetch("http://localhost:8081/api/usuarios")
+        fetch("https://brusben-backend.onrender.com/api/usuarios")
 
       ])
 

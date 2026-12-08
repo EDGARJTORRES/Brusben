@@ -126,7 +126,7 @@ export default function CoursesPage() {
 
   const fetchCourses = async () => {
     try {
-      const res = await fetch("http://localhost:8081/api/cursos")
+      const res = await fetch("https://brusben-backend.onrender.com/api/cursos")
       if (!res.ok) throw new Error()
       const data = await res.json()
       setCourses(data)
@@ -137,7 +137,7 @@ export default function CoursesPage() {
 
   const fetchDocentes = async () => {
     try {
-      const res = await fetch("http://localhost:8081/api/cursos/docentes")
+      const res = await fetch("https://brusben-backend.onrender.com/api/cursos/docentes")
       const data = await res.json()
       setDocentes(data)
     } catch (e) {
@@ -147,7 +147,7 @@ export default function CoursesPage() {
 
   const fetchCategorias = async () => {
     try {
-      const res = await fetch("http://localhost:8081/api/categorias")
+      const res = await fetch("https://brusben-backend.onrender.com/api/categorias")
       const data = await res.json()
       setCategorias(data)
     } catch (e) {
@@ -178,7 +178,7 @@ export default function CoursesPage() {
     formDataUpload.append("file", file)
 
     try {
-      const res = await fetch("http://localhost:8081/api/cursos/upload", {
+      const res = await fetch("https://brusben-backend.onrender.com/api/cursos/upload", {
         method: "POST",
         body: formDataUpload
       })
@@ -207,8 +207,8 @@ export default function CoursesPage() {
 
     try {
       const url = isEditing 
-        ? `http://localhost:8081/api/cursos/${formData.idCurso}`
-        : "http://localhost:8081/api/cursos"
+        ? `https://brusben-backend.onrender.com/api/cursos/${formData.idCurso}`
+        : "https://brusben-backend.onrender.com/api/cursos"
       
       const method = isEditing ? "PUT" : "POST"
 
@@ -267,7 +267,7 @@ export default function CoursesPage() {
 
   const toggleStatus = async (course: any) => {
     try {
-      const res = await fetch(`http://localhost:8081/api/cursos/${course.idCurso}/toggle-estado`, {
+      const res = await fetch(`https://brusben-backend.onrender.com/api/cursos/${course.idCurso}/toggle-estado`, {
         method: "PUT"
       })
       if (res.ok) {
@@ -284,7 +284,7 @@ export default function CoursesPage() {
       // Find course title for logging
       const courseToDelete = courses.find(c => c.idCurso === id)
       
-      const res = await fetch(`http://localhost:8081/api/cursos/${id}`, {
+      const res = await fetch(`https://brusben-backend.onrender.com/api/cursos/${id}`, {
         method: "DELETE"
       })
       if (res.ok) {
@@ -331,8 +331,8 @@ export default function CoursesPage() {
     setIsLoadingContent(true)
     try {
       const [modRes, foroRes] = await Promise.all([
-        fetch(`http://localhost:8081/api/cursos-materiales/${course.idCurso}/modulos`),
-        fetch(`http://localhost:8081/api/cursos-contenido/${course.idCurso}/foros`)
+        fetch(`https://brusben-backend.onrender.com/api/cursos-materiales/${course.idCurso}/modulos`),
+        fetch(`https://brusben-backend.onrender.com/api/cursos-contenido/${course.idCurso}/foros`)
       ])
       
       // Validar respuestas y asegurar que sean arrays
@@ -345,14 +345,14 @@ export default function CoursesPage() {
           // Fetch evaluations for this modulo
           let evaluations = []
           try {
-            const evalRes = await fetch(`http://localhost:8081/api/evaluaciones/modulo/${modulo.idModulo}`)
+            const evalRes = await fetch(`https://brusben-backend.onrender.com/api/evaluaciones/modulo/${modulo.idModulo}`)
             if (evalRes.ok) evaluations = await evalRes.json()
           } catch (e) { console.error("Error loading evaluations:", e) }
 
           const materialesWithArchivos = await Promise.all(
             (modulo.materiales || []).map(async (material: any) => {
               try {
-                const archivosRes = await fetch(`http://localhost:8081/api/cursos-materiales/materiales/${material.idMaterial}/archivos`)
+                const archivosRes = await fetch(`https://brusben-backend.onrender.com/api/cursos-materiales/materiales/${material.idMaterial}/archivos`)
                 if (archivosRes.ok) {
                   const archivosData = await archivosRes.json()
                   return {
@@ -403,7 +403,7 @@ export default function CoursesPage() {
 
   const deleteEvaluacion = async (id: number) => {
     try {
-      const res = await fetch(`http://localhost:8081/api/evaluaciones/${id}`, { method: "DELETE" })
+      const res = await fetch(`https://brusben-backend.onrender.com/api/evaluaciones/${id}`, { method: "DELETE" })
       if (res.ok) {
         toast.success("Evaluación eliminada")
         openContentManager(selectedCourseContent!)
@@ -414,7 +414,7 @@ export default function CoursesPage() {
   const addModule = async () => {
     if (!newModuleName.trim()) return
     try {
-      const res = await fetch(`http://localhost:8081/api/cursos-materiales/${selectedCourseContent?.idCurso}/modulos`, {
+      const res = await fetch(`https://brusben-backend.onrender.com/api/cursos-materiales/${selectedCourseContent?.idCurso}/modulos`, {
         method: "POST",
         headers: { "Content-Type" : "application/json" },
         body: JSON.stringify({ nombre: newModuleName })
@@ -431,7 +431,7 @@ export default function CoursesPage() {
 
   const deleteModulo = async (id: number) => {
      try {
-       await fetch(`http://localhost:8081/api/cursos-materiales/modulos/${id}`, { method: "DELETE" })
+       await fetch(`https://brusben-backend.onrender.com/api/cursos-materiales/modulos/${id}`, { method: "DELETE" })
        openContentManager(selectedCourseContent!)
        toast.success("Módulo eliminado")
      } catch { toast.error("Error al eliminar") }
@@ -468,7 +468,7 @@ export default function CoursesPage() {
     console.log("idMaterial:", idMaterial);
     
     try {
-      const url = `http://localhost:8081/api/cursos-materiales/materiales/${idMaterial}/archivos`;
+      const url = `https://brusben-backend.onrender.com/api/cursos-materiales/materiales/${idMaterial}/archivos`;
       console.log("URL:", url);
       
       const res = await fetch(url);
@@ -584,7 +584,7 @@ export default function CoursesPage() {
         formData.append("file", archivoForm.file)
       }
 
-      const url = `http://localhost:8081/api/cursos-materiales/materiales/${selectedClaseId}/archivos/upload`;
+      const url = `https://brusben-backend.onrender.com/api/cursos-materiales/materiales/${selectedClaseId}/archivos/upload`;
       console.log("=== SUBIENDO ARCHIVO ===");
       console.log("URL:", url);
       console.log("selectedClaseId:", selectedClaseId);
@@ -623,7 +623,7 @@ export default function CoursesPage() {
 
   const deleteArchivo = async (idArchivo: number) => {
     try {
-      await fetch(`http://localhost:8081/api/cursos-materiales/archivos/${idArchivo}`, { method: "DELETE" })
+      await fetch(`https://brusben-backend.onrender.com/api/cursos-materiales/archivos/${idArchivo}`, { method: "DELETE" })
       openContentManager(selectedCourseContent!)
       toast.success("Archivo eliminado")
     } catch { toast.error("Error al eliminar") }
@@ -670,7 +670,7 @@ export default function CoursesPage() {
       // ── MODO EDICIÓN: solo actualiza título / URL (sin reemplazar archivo) ──
       if (editingMaterialId) {
         res = await fetch(
-          `http://localhost:8081/api/cursos-materiales/materiales/${editingMaterialId}`,
+          `https://brusben-backend.onrender.com/api/cursos-materiales/materiales/${editingMaterialId}`,
           {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -690,7 +690,7 @@ export default function CoursesPage() {
         fd.append("tipoMaterial", materialForm.tipoMaterial)
 
         res = await fetch(
-          `http://localhost:8081/api/cursos-materiales/modulos/${materialModuloId}/materiales/upload`,
+          `https://brusben-backend.onrender.com/api/cursos-materiales/modulos/${materialModuloId}/materiales/upload`,
           { method: "POST", body: fd }
         )
       }
@@ -702,7 +702,7 @@ export default function CoursesPage() {
           return
         }
         res = await fetch(
-          `http://localhost:8081/api/cursos-materiales/modulos/${materialModuloId}/materiales`,
+          `https://brusben-backend.onrender.com/api/cursos-materiales/modulos/${materialModuloId}/materiales`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -732,7 +732,7 @@ export default function CoursesPage() {
 
   const deleteMaterial = async (id: number) => {
     try {
-      await fetch(`http://localhost:8081/api/cursos-materiales/materiales/${id}`, { method: "DELETE" })
+      await fetch(`https://brusben-backend.onrender.com/api/cursos-materiales/materiales/${id}`, { method: "DELETE" })
       openContentManager(selectedCourseContent!)
       toast.success("Material eliminado")
     } catch { toast.error("Error al eliminar") }
@@ -745,8 +745,8 @@ export default function CoursesPage() {
     }
     try {
       const url = isEditingForo 
-        ? `http://localhost:8081/api/cursos-contenido/foros/${currentForoId}`
-        : `http://localhost:8081/api/cursos-contenido/${selectedCourseContent?.idCurso}/foros`
+        ? `https://brusben-backend.onrender.com/api/cursos-contenido/foros/${currentForoId}`
+        : `https://brusben-backend.onrender.com/api/cursos-contenido/${selectedCourseContent?.idCurso}/foros`
       
       const res = await fetch(url, {
         method: isEditingForo ? "PUT" : "POST",
@@ -776,7 +776,7 @@ export default function CoursesPage() {
 
   const deleteForo = async (id: number) => {
     try {
-      await fetch(`http://localhost:8081/api/cursos-contenido/foros/${id}`, { method: "DELETE" })
+      await fetch(`https://brusben-backend.onrender.com/api/cursos-contenido/foros/${id}`, { method: "DELETE" })
       openContentManager(selectedCourseContent!)
       toast.success("Foro desactivado")
     } catch { toast.error("Error al eliminar") }
@@ -790,7 +790,7 @@ export default function CoursesPage() {
 
   const fetchAportes = async (idForo: number) => {
     try {
-      const res = await fetch(`http://localhost:8081/api/cursos-contenido/foros/${idForo}/aportes`)
+      const res = await fetch(`https://brusben-backend.onrender.com/api/cursos-contenido/foros/${idForo}/aportes`)
       if (res.ok) {
          setAportes(await res.json())
       } else {
@@ -805,7 +805,7 @@ export default function CoursesPage() {
     if(!newAporte.trim() || !activeForoId) return
     try {
       // Usaremos idUsuario 1 por defecto al simular que somos el admin
-      const res = await fetch(`http://localhost:8081/api/cursos-contenido/foros/${activeForoId}/aportes`, {
+      const res = await fetch(`https://brusben-backend.onrender.com/api/cursos-contenido/foros/${activeForoId}/aportes`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mensaje: newAporte, usuario: { idUsuario: 1 } })
@@ -824,7 +824,7 @@ export default function CoursesPage() {
   
   const handleDeleteAporte = async (idAporte: number) => {
      try {
-        const res = await fetch(`http://localhost:8081/api/cursos-contenido/aportes/${idAporte}`, { method: "DELETE" })
+        const res = await fetch(`https://brusben-backend.onrender.com/api/cursos-contenido/aportes/${idAporte}`, { method: "DELETE" })
         if(res.ok && activeForoId) {
            fetchAportes(activeForoId)
            toast.success("Aporte eliminado")

@@ -181,9 +181,9 @@ export default function AdminDashboard() {
       setIsLoading(true)
       try {
         const [pRes, cRes, uRes] = await Promise.all([
-          fetch("http://localhost:8081/api/pagos"),
-          fetch("http://localhost:8081/api/cursos"),
-          fetch("http://localhost:8081/api/usuarios"),
+          fetch("https://brusben-backend.onrender.com/api/pagos"),
+          fetch("https://brusben-backend.onrender.com/api/cursos"),
+          fetch("https://brusben-backend.onrender.com/api/usuarios"),
         ])
         setPayments(await pRes.json())
         setCourses(await cRes.json())

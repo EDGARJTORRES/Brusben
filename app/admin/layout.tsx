@@ -202,7 +202,7 @@ export default function AdminLayout({
   useEffect(() => {
     const fetchTotalMatriculas = async () => {
       try {
-        const res = await fetch("http://localhost:8081/api/matriculas/por-curso")
+        const res = await fetch("https://brusben-backend.onrender.com/api/matriculas/por-curso")
         if (res.ok) {
           const data = await res.json()
           const total = data.reduce((acc: number, c: any) => acc + (c.totalEstudiantes || 0), 0)
@@ -218,7 +218,7 @@ export default function AdminLayout({
   useEffect(() => {
     const fetchPendingPayments = async () => {
       try {
-        const res = await fetch("http://localhost:8081/api/pagos")
+        const res = await fetch("https://brusben-backend.onrender.com/api/pagos")
         if (res.ok) {
           const data = await res.json()
           const pending = data.filter((p: any) => p.status === 'PENDIENTE')

@@ -30,7 +30,7 @@ export const logAction = async (accion: string, modulo: string, detalle: string,
       fecha_hora: new Date().toISOString()
     }
 
-    const response = await fetch('http://localhost:8081/api/auditoria/crear', {
+    const response = await fetch('https://brusben-backend.onrender.com/api/auditoria/crear', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',

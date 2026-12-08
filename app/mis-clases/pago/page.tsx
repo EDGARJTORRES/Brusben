@@ -46,7 +46,7 @@ export default function MisPagosPage() {
   const fetchMyPayments = async () => {
     setIsLoading(true)
     try {
-      const res = await fetch(`http://localhost:8081/api/pagos/historial/${user?.id}`)
+      const res = await fetch(`https://brusben-backend.onrender.com/api/pagos/historial/${user?.id}`)
       if (res.ok) {
         setPayments(await res.json())
       }

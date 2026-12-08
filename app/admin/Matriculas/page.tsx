@@ -54,7 +54,7 @@ export default function MatriculasPage() {
     const fetch_ = async () => {
       setIsLoading(true)
       try {
-        const res = await fetch("http://localhost:8081/api/matriculas/por-curso")
+        const res = await fetch("https://brusben-backend.onrender.com/api/matriculas/por-curso")
         if (!res.ok) throw new Error()
         setData(await res.json())
       } catch {

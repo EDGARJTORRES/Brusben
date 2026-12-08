@@ -64,14 +64,14 @@ export default function TeacherDashboard() {
   const fetchTeacherData = async () => {
     try {
       // Fetch teacher's courses
-      const coursesRes = await fetch("http://localhost:8081/api/cursos")
+      const coursesRes = await fetch("https://brusben-backend.onrender.com/api/cursos")
       const allCourses = await coursesRes.json()
       const teacherCourses = allCourses.filter((course: any) => course.idDocente === user?.id)
       setCourses(teacherCourses)
 
       // Fetch teacher's payments/earnings
-      const egresosRes = await fetch("http://localhost:8081/api/egresos-docentes")
-      const docentesRes = await fetch("http://localhost:8081/api/egresos-docentes/docentes")
+      const egresosRes = await fetch("https://brusben-backend.onrender.com/api/egresos-docentes")
+      const docentesRes = await fetch("https://brusben-backend.onrender.com/api/egresos-docentes/docentes")
       const [allEgresos, docentes] = await Promise.all([egresosRes.json(), docentesRes.json()])
       
       // Filter payments for current teacher
@@ -96,7 +96,7 @@ export default function TeacherDashboard() {
       
       for (const course of teacherCourses) {
         try {
-          const materialsRes = await fetch(`http://localhost:8081/api/cursos-materiales/${course.idCurso}/modulos`)
+          const materialsRes = await fetch(`https://brusben-backend.onrender.com/api/cursos-materiales/${course.idCurso}/modulos`)
           const modules = await materialsRes.json()
           let courseVideoCount = 0
           let courseViewCount = 0

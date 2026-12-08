@@ -76,7 +76,7 @@ function CursoCard({
     setLoading(true)
     try {
       const res = await fetch(
-        `http://localhost:8081/api/calificaciones/estudiante/${idUsuario}/curso/${resumen.idCurso}`
+        `https://brusben-backend.onrender.com/api/calificaciones/estudiante/${idUsuario}/curso/${resumen.idCurso}`
       )
       if (!res.ok) throw new Error("Error al cargar notas")
       setData(await res.json())
@@ -278,7 +278,7 @@ export default function EstudianteCalificacionesPage() {
       setError(null)
       try {
         const res = await fetch(
-          `http://localhost:8081/api/calificaciones/estudiante/${user.id}/cursos`
+          `https://brusben-backend.onrender.com/api/calificaciones/estudiante/${user.id}/cursos`
         )
         if (!res.ok) throw new Error("Error al cargar tus cursos")
         const data = await res.json()

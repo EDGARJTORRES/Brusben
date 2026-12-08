@@ -128,10 +128,10 @@ export default function ReportesPage() {
     setIsLoading(true)
     try {
       const [pRes, eRes, mRes, uRes] = await Promise.all([
-        fetch("http://localhost:8081/api/pagos"),
-        fetch("http://localhost:8081/api/egresos-docentes"),
-        fetch("http://localhost:8081/api/matriculas/por-curso"),
-        fetch("http://localhost:8081/api/usuarios"),
+        fetch("https://brusben-backend.onrender.com/api/pagos"),
+        fetch("https://brusben-backend.onrender.com/api/egresos-docentes"),
+        fetch("https://brusben-backend.onrender.com/api/matriculas/por-curso"),
+        fetch("https://brusben-backend.onrender.com/api/usuarios"),
       ])
       if (pRes.ok) setPayments(await pRes.json())
       if (eRes.ok) setEgresos(await eRes.json())

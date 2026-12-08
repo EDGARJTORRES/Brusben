@@ -40,7 +40,7 @@ export function TotpSetup({ idUsuario, totpActivo, onUpdate }: Props) {
     setIsLoading(true)
     setError(null)
     try {
-      const res = await fetch(`http://localhost:8081/api/auth/2fa/setup/${idUsuario}`, { method: "POST" })
+      const res = await fetch(`https://brusben-backend.onrender.com/api/auth/2fa/setup/${idUsuario}`, { method: "POST" })
       const data = await res.json()
       if (!res.ok) throw new Error(data.message || "Error al iniciar configuración")
       setQrUri(data.qrDataUri)
@@ -61,7 +61,7 @@ export function TotpSetup({ idUsuario, totpActivo, onUpdate }: Props) {
     }
     setIsLoading(true)
     try {
-      const res = await fetch(`http://localhost:8081/api/auth/2fa/verify`, {
+      const res = await fetch(`https://brusben-backend.onrender.com/api/auth/2fa/verify`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ idUsuario, code })
@@ -94,7 +94,7 @@ export function TotpSetup({ idUsuario, totpActivo, onUpdate }: Props) {
   const disable2FA = async () => {
     setIsLoading(true)
     try {
-      const res = await fetch(`http://localhost:8081/api/auth/2fa/disable/${idUsuario}`, { method: "POST" })
+      const res = await fetch(`https://brusben-backend.onrender.com/api/auth/2fa/disable/${idUsuario}`, { method: "POST" })
       if (!res.ok) throw new Error("No se pudo desactivar el 2FA")
       
       toast.success("Seguridad actualizada", {

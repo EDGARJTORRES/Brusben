@@ -81,7 +81,7 @@ export default function EstudiantesPage() {
   const fetchCourses = async () => {
     setIsLoading(true)
     try {
-      const res = await fetch("http://localhost:8081/api/cursos")
+      const res = await fetch("https://brusben-backend.onrender.com/api/cursos")
       if (!res.ok) throw new Error()
       const data = await res.json()
       setCourses(data.filter((c: Curso) => c.estCurso === "A" || c.estCurso === true))
@@ -94,7 +94,7 @@ export default function EstudiantesPage() {
 
   const fetchCategorias = async () => {
     try {
-      const res = await fetch("http://localhost:8081/api/categorias")
+      const res = await fetch("https://brusben-backend.onrender.com/api/categorias")
       const data = await res.json()
       setCategorias(data.filter((c: any) => c.catEstado === "A" || c.catEstado === true))
     } catch {
@@ -104,7 +104,7 @@ export default function EstudiantesPage() {
 
   const fetchCursosMatriculados = async (idUsuario: number) => {
     try {
-      const res = await fetch(`http://localhost:8081/api/pagos/usuario/${idUsuario}`)
+      const res = await fetch(`https://brusben-backend.onrender.com/api/pagos/usuario/${idUsuario}`)
       if (!res.ok) return
       const data = await res.json()
       // El endpoint devuelve objetos con idCurso
@@ -139,7 +139,7 @@ export default function EstudiantesPage() {
     }
 
     try {
-      const res = await fetch("http://localhost:8081/api/pagos/registrar", {
+      const res = await fetch("https://brusben-backend.onrender.com/api/pagos/registrar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)

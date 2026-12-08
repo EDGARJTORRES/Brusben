@@ -48,7 +48,7 @@ export default function DashboardAlumno() {
   const cargarCursos = async () => {
     try {
       const res = await fetch(
-        `http://localhost:8081/api/pagos/usuario/${user?.id}`
+        `https://brusben-backend.onrender.com/api/pagos/usuario/${user?.id}`
       )
 
       if (res.ok) {

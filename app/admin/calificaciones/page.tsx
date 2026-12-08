@@ -38,7 +38,7 @@ export default function AdminCalificacionesPage() {
 
       try {
         const res = await fetch(
-          "http://localhost:8081/api/calificaciones/cursos"
+          "https://brusben-backend.onrender.com/api/calificaciones/cursos"
         )
 
         if (!res.ok) {

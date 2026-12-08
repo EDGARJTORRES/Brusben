@@ -89,7 +89,7 @@ export default function AdminCursoCalificacionesPage() {
       setError(null)
       try {
         const res = await fetch(
-          `http://localhost:8081/api/calificaciones/por-curso/${cursoId}`
+          `https://brusben-backend.onrender.com/api/calificaciones/por-curso/${cursoId}`
         )
         if (!res.ok) throw new Error("Error al cargar calificaciones")
         const data = await res.json()

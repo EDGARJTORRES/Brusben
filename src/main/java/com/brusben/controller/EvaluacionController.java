@@ -67,7 +67,7 @@ public class EvaluacionController {
             Files.copy(file.getInputStream(), filePath);
 
             Map<String, String> response = new HashMap<>();
-            response.put("url", "http://localhost:8081/uploads/evaluaciones/" + fileName);
+            response.put("url", "https://brusben-backend.onrender.com/uploads/evaluaciones/" + fileName);
             // Nota: Si el backend sirve los archivos, usar 8081. Si es Next.js, usar el
             // puerto de Next.js.
             // Generalmente en estos proyectos el backend sirve /uploads o se usa el puerto

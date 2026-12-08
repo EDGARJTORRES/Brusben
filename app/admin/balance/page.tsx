@@ -49,8 +49,8 @@ export default function BalancePage() {
       setIsLoading(true)
       try {
         const [matriculasRes, egresosRes] = await Promise.all([
-          fetch("http://localhost:8081/api/matriculas/por-curso"),
-          fetch("http://localhost:8081/api/egresos-docentes")
+          fetch("https://brusben-backend.onrender.com/api/matriculas/por-curso"),
+          fetch("https://brusben-backend.onrender.com/api/egresos-docentes")
         ])
 
         const matriculas = await matriculasRes.json()

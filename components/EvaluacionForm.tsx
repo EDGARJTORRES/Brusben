@@ -159,7 +159,7 @@ export default function EvaluacionForm({ moduloId, evaluacionToEdit, onSave, onC
 
     try {
       setLoading(true)
-      const res = await fetch("http://localhost:8081/api/evaluaciones/upload-image", {
+      const res = await fetch("https://brusben-backend.onrender.com/api/evaluaciones/upload-image", {
         method: "POST",
         body: formData
       })
@@ -203,7 +203,7 @@ export default function EvaluacionForm({ moduloId, evaluacionToEdit, onSave, onC
 
     setLoading(true)
     try {
-      const res = await fetch("http://localhost:8081/api/evaluaciones", {
+      const res = await fetch("https://brusben-backend.onrender.com/api/evaluaciones", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...formData, idModulo: moduloId })

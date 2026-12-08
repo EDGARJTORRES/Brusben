@@ -36,7 +36,7 @@ export function LoginForm() {
       body.totpCode = totpCodeVal
     }
 
-    const response = await fetch("http://localhost:8081/api/auth/login", {
+    const response = await fetch("https://brusben-backend.onrender.com/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
@@ -117,7 +117,7 @@ export function LoginForm() {
     if (!email) { setError("Ingresa tu correo electrónico."); return }
     setIsLoading(true); setError(null)
     try {
-      const res = await fetch(`http://localhost:8081/api/auth/forgot-password?email=${email}`, { method: "POST" })
+      const res = await fetch(`https://brusben-backend.onrender.com/api/auth/forgot-password?email=${email}`, { method: "POST" })
       const data = await res.json()
       if (res.ok) {
         toast.info(`Código enviado (Simulación): ${data.token}`, { duration: 10000 })
@@ -132,7 +132,7 @@ export function LoginForm() {
     if (!recoveryToken || !newPassword) { setError("Completa todos los campos."); return }
     setIsLoading(true); setError(null)
     try {
-      const res = await fetch("http://localhost:8081/api/auth/reset-password", {
+      const res = await fetch("https://brusben-backend.onrender.com/api/auth/reset-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token: recoveryToken, newPassword })

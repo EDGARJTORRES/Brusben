@@ -88,7 +88,7 @@ export default function PerfilPage() {
       }
 
       const encodedEmail = encodeURIComponent(user.email)
-      const url = `http://localhost:8081/api/usuarios/email/${encodedEmail}`
+      const url = `https://brusben-backend.onrender.com/api/usuarios/email/${encodedEmail}`
       console.log("Buscando perfil en:", url)
 
       const res = await fetch(url, {
@@ -110,7 +110,7 @@ export default function PerfilPage() {
         
         // Fallback: intentar obtener todos los usuarios y filtrar
         console.log("Intentando fallback...")
-        const allRes = await fetch("http://localhost:8081/api/usuarios", {
+        const allRes = await fetch("https://brusben-backend.onrender.com/api/usuarios", {
           headers: {
             "Authorization": `Bearer ${token}`,
             "Content-Type": "application/json"
@@ -147,7 +147,7 @@ export default function PerfilPage() {
         return
       }
 
-      const res = await fetch(`http://localhost:8081/api/usuarios/${perfil.idUsuario}`, {
+      const res = await fetch(`https://brusben-backend.onrender.com/api/usuarios/${perfil.idUsuario}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -191,7 +191,7 @@ export default function PerfilPage() {
         return
       }
 
-      const res = await fetch(`http://localhost:8081/api/usuarios/${perfil?.idUsuario}/change-password`, {
+      const res = await fetch(`https://brusben-backend.onrender.com/api/usuarios/${perfil?.idUsuario}/change-password`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

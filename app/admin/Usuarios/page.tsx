@@ -130,7 +130,7 @@ export default function UsuariosPage() {
 
   const fetchUsers = async () => {
     try {
-      const res = await fetch("http://localhost:8081/api/usuarios")
+      const res = await fetch("https://brusben-backend.onrender.com/api/usuarios")
       if (res.ok) {
         const data = await res.json()
         setUsers(data)
@@ -165,8 +165,8 @@ export default function UsuariosPage() {
     
     const method = editingUser ? "PUT" : "POST"
     const url = editingUser 
-      ? `http://localhost:8081/api/usuarios/${editingUser.idUsuario}` 
-      : "http://localhost:8081/api/usuarios"
+      ? `https://brusben-backend.onrender.com/api/usuarios/${editingUser.idUsuario}` 
+      : "https://brusben-backend.onrender.com/api/usuarios"
 
     try {
       const res = await fetch(url, {
@@ -211,11 +211,11 @@ export default function UsuariosPage() {
     try {
       let res;
       if (user.activo) {
-        res = await fetch(`http://localhost:8081/api/usuarios/${user.idUsuario}`, {
+        res = await fetch(`https://brusben-backend.onrender.com/api/usuarios/${user.idUsuario}`, {
           method: "DELETE",
         })
       } else {
-        res = await fetch(`http://localhost:8081/api/usuarios/${user.idUsuario}`, {
+        res = await fetch(`https://brusben-backend.onrender.com/api/usuarios/${user.idUsuario}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ ...user, activo: true }),

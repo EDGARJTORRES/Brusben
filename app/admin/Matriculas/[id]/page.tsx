@@ -94,7 +94,7 @@ export default function MatriculaDetallePage() {
     const fetchData = async () => {
       setIsLoading(true)
       try {
-        const res = await fetch("http://localhost:8081/api/matriculas/por-curso")
+        const res = await fetch("https://brusben-backend.onrender.com/api/matriculas/por-curso")
         if (!res.ok) throw new Error()
         const all: CursoMatricula[] = await res.json()
         const found = all.find((c) => c.idCurso === Number(id))

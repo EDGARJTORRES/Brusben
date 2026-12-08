@@ -63,7 +63,7 @@ export default function CategoriasPage() {
   const fetchCategorias = async () => {
     try {
       setLoading(true)
-      const response = await fetch("http://localhost:8081/api/categorias", {
+      const response = await fetch("https://brusben-backend.onrender.com/api/categorias", {
         method: "GET",
         headers: {
           "Content-Type": "application/json"
@@ -140,7 +140,7 @@ export default function CategoriasPage() {
 
       if (editingId) {
         // Actualizar
-        const response = await fetch(`http://localhost:8081/api/categorias/${editingId}`, {
+        const response = await fetch(`https://brusben-backend.onrender.com/api/categorias/${editingId}`, {
           method: "PUT",
           headers: {
             "Content-Type": "application/json"
@@ -165,7 +165,7 @@ export default function CategoriasPage() {
         fetchCategorias()
       } else {
         // Crear
-        const response = await fetch("http://localhost:8081/api/categorias", {
+        const response = await fetch("https://brusben-backend.onrender.com/api/categorias", {
           method: "POST",
           headers: {
             "Content-Type": "application/json"
@@ -204,7 +204,7 @@ export default function CategoriasPage() {
       // Find category name for logging
       const categoryToDelete = categorias.find(c => c.catId === id)
       
-      const response = await fetch(`http://localhost:8081/api/categorias/${id}`, {
+      const response = await fetch(`https://brusben-backend.onrender.com/api/categorias/${id}`, {
         method: "DELETE",
         headers: {"Content-Type": "application/json"},
       })
@@ -228,7 +228,7 @@ export default function CategoriasPage() {
 
   const toggleEstado = async (id: number) => {
     try {
-      const response = await fetch(`http://localhost:8081/api/categorias/${id}/toggle-estado`, {
+      const response = await fetch(`https://brusben-backend.onrender.com/api/categorias/${id}/toggle-estado`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json"

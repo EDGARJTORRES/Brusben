@@ -319,7 +319,7 @@ export default function ControlAcademicoPage() {
   const fetchReporte = async () => {
     setLoading(true)
     try {
-      const res = await fetch("http://localhost:8081/api/control-academico/reporte")
+      const res = await fetch("https://brusben-backend.onrender.com/api/control-academico/reporte")
       if (res.ok) setReporte(await res.json())
       else toast.error("Error al cargar el reporte")
     } catch {

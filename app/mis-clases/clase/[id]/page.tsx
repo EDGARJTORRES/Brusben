@@ -84,12 +84,12 @@ export default function ClasePage() {
   const fetchData = async () => {
     setLoading(true)
     try {
-      const cursoRes = await fetch(`http://localhost:8081/api/cursos/${idCurso}`)
+      const cursoRes = await fetch(`https://brusben-backend.onrender.com/api/cursos/${idCurso}`)
       if (!cursoRes.ok) throw new Error("Error al cargar curso")
       const cursoData = await cursoRes.json()
       setCurso(cursoData)
 
-      const modRes = await fetch(`http://localhost:8081/api/cursos-materiales/${idCurso}/modulos`)
+      const modRes = await fetch(`https://brusben-backend.onrender.com/api/cursos-materiales/${idCurso}/modulos`)
       if (!modRes.ok) throw new Error("Error al cargar módulos")
       const modulosData = await modRes.json()
 
@@ -98,14 +98,14 @@ export default function ClasePage() {
           // Fetch evaluations for this modulo
           let evaluations = []
           try {
-            const evalRes = await fetch(`http://localhost:8081/api/evaluaciones/modulo/${modulo.idModulo}`)
+            const evalRes = await fetch(`https://brusben-backend.onrender.com/api/evaluaciones/modulo/${modulo.idModulo}`)
             if (evalRes.ok) evaluations = await evalRes.json()
           } catch (e) { console.error("Error loading evaluations:", e) }
 
           const materialesWithArchivos = await Promise.all(
             (modulo.materiales || []).map(async (material: any) => {
               try {
-                const archivosRes = await fetch(`http://localhost:8081/api/cursos-materiales/materiales/${material.idMaterial}/archivos`)
+                const archivosRes = await fetch(`https://brusben-backend.onrender.com/api/cursos-materiales/materiales/${material.idMaterial}/archivos`)
                 if (archivosRes.ok) {
                   const archivosData = await archivosRes.json()
                   return {
@@ -127,7 +127,7 @@ export default function ClasePage() {
 
       if (user?.id) {
         try {
-          const intentosRes = await fetch(`http://localhost:8081/api/intentos-evaluacion/usuario/${user.id}`)
+          const intentosRes = await fetch(`https://brusben-backend.onrender.com/api/intentos-evaluacion/usuario/${user.id}`)
           if (intentosRes.ok) {
             const intentosData = await intentosRes.json()
             setIntentos(intentosData)
@@ -177,7 +177,7 @@ export default function ClasePage() {
     if (!url) return ""
     if (url.startsWith("http")) return url
     const cleanPath = url.startsWith("/") ? url.substring(1) : url
-    return `http://localhost:8081/${cleanPath}`
+    return `https://brusben-backend.onrender.com/${cleanPath}`
   }
 
   if (loading) {

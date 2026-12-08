@@ -72,8 +72,8 @@ export default function EgresosPage() {
     setIsLoading(true)
     try {
       const [egresosRes, docentesRes] = await Promise.all([
-        fetch("http://localhost:8081/api/egresos-docentes"),
-        fetch("http://localhost:8081/api/egresos-docentes/docentes")
+        fetch("https://brusben-backend.onrender.com/api/egresos-docentes"),
+        fetch("https://brusben-backend.onrender.com/api/egresos-docentes/docentes")
       ])
       const allEgresos = await egresosRes.json()
       const docentesData = await docentesRes.json()
@@ -119,7 +119,7 @@ export default function EgresosPage() {
       return
     }
     try {
-      const res = await fetch(`http://localhost:8081/api/egresos-docentes/cursos-docente/${idDocente}`)
+      const res = await fetch(`https://brusben-backend.onrender.com/api/egresos-docentes/cursos-docente/${idDocente}`)
       setCursos(await res.json())
     } catch {
       toast.error("Error al cargar cursos del docente")
@@ -141,7 +141,7 @@ export default function EgresosPage() {
     }
 
     try {
-      const res = await fetch("http://localhost:8081/api/egresos-docentes/registrar", {
+      const res = await fetch("https://brusben-backend.onrender.com/api/egresos-docentes/registrar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData)
@@ -183,7 +183,7 @@ export default function EgresosPage() {
   const handleEliminar = async (id: number) => {
     if (!confirm("¿Eliminar este egreso?")) return
     try {
-      const res = await fetch(`http://localhost:8081/api/egresos-docentes/${id}`, { method: "DELETE" })
+      const res = await fetch(`https://brusben-backend.onrender.com/api/egresos-docentes/${id}`, { method: "DELETE" })
       if (res.ok) {
         toast.success("Egreso eliminado")
         await fetchData()

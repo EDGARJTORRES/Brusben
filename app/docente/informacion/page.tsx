@@ -103,7 +103,7 @@ const NIVEL_COLORS: Record<string, string> = {
   OTRO:          "bg-slate-100 text-slate-700 border-slate-200",
 }
 
-const API = "http://localhost:8081/api"
+const API = "https://brusben-backend.onrender.com/api"
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 

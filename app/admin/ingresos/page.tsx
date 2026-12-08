@@ -93,9 +93,9 @@ export default function PagosPage() {
     setIsLoading(true)
     try {
       const [payRes, stuRes, curRes] = await Promise.all([
-        fetch("http://localhost:8081/api/pagos"),
-        fetch("http://localhost:8081/api/usuarios"),
-        fetch("http://localhost:8081/api/cursos")
+        fetch("https://brusben-backend.onrender.com/api/pagos"),
+        fetch("https://brusben-backend.onrender.com/api/usuarios"),
+        fetch("https://brusben-backend.onrender.com/api/cursos")
       ])
       setPayments(await payRes.json())
       
@@ -123,7 +123,7 @@ export default function PagosPage() {
     }
 
     try {
-      const res = await fetch("http://localhost:8081/api/pagos/registrar", {
+      const res = await fetch("https://brusben-backend.onrender.com/api/pagos/registrar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData)
@@ -158,7 +158,7 @@ export default function PagosPage() {
   // Marcar como pagado un registro PENDIENTE
   const handleActualizarEstado = async (idPago: number, nuevoEstado: string) => {
     try {
-      const res = await fetch(`http://localhost:8081/api/pagos/${idPago}`, {
+      const res = await fetch(`https://brusben-backend.onrender.com/api/pagos/${idPago}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: nuevoEstado })

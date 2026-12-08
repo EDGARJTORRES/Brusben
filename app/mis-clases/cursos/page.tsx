@@ -337,7 +337,7 @@ export default function StudentCoursesPage() {
   const mostrarCertificado = async (course: any) => {
     try {
       const response = await fetch(
-        `http://localhost:8081/api/pagos/certificado/${user?.id}/${course.idCurso}`
+        `https://brusben-backend.onrender.com/api/pagos/certificado/${user?.id}/${course.idCurso}`
       )
 
       if (!response.ok) {
@@ -369,7 +369,7 @@ export default function StudentCoursesPage() {
   const fetchMyCourses = async () => {
     setIsLoading(true)
     try {
-      const res = await fetch(`http://localhost:8081/api/pagos/usuario/${user?.id}`)
+      const res = await fetch(`https://brusben-backend.onrender.com/api/pagos/usuario/${user?.id}`)
       if (res.ok) {
         setCourses(await res.json())
       }
