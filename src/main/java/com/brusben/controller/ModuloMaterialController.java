@@ -13,7 +13,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/cursos-materiales")
-@CrossOrigin(origins = "http://localhost:3000")
+@CrossOrigin(origins = {"http://localhost:3000", "https://proybrusben.vercel.app"})
 public class ModuloMaterialController {
 
     @Autowired
