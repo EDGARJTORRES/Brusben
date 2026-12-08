@@ -22,7 +22,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/cursos")
-@CrossOrigin(origins = {"http://localhost:3000", "https://proybrusben.vercel.app"})
+@CrossOrigin(origins = {"http://localhost:3000", "https://brusben-app.vercel.app"})
 public class CursoController {
 
     @Autowired
